@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
-import { getStoredUser, updateStoredUser, clearAuth } from './services/api';
+import { getStoredUser, updateStoredUser, clearAuth, chatAPI } from './services/api';
 
 // Lazy load all pages for code splitting + isolated error handling
 const LandingPage          = lazy(() => import('./pages/LandingPage'));
@@ -22,6 +22,7 @@ const NotFoundPage         = lazy(() => import('./pages/NotFoundPage'));
 const Sidebar              = lazy(() => import('./components/Sidebar'));
 const Topbar               = lazy(() => import('./components/Topbar'));
 const OnboardingModal      = lazy(() => import('./components/OnboardingModal'));
+const ChatWidget           = lazy(() => import('./components/ChatWidget'));
 
 // Route mapping table
 const PROTECTED_ROUTES = {
@@ -93,27 +94,8 @@ function App() {
   const [returnUrl, setReturnUrl] = useState(null);
   // Onboarding shows strictly upon first-time registration, never on page refresh or normal logins
   const [showOnboarding, setShowOnboarding] = useState(false);
-
-  const handleOnboardingComplete = useCallback(() => {
-    const stored = getStoredUser();
-    const uid = stored?._id || stored?.id || user?._id || user?.id;
-    if (uid) {
-      try {
-        localStorage.setItem(`cf_onboarding_dismissed_${uid}`, 'true');
-        localStorage.removeItem(`cf_onboarding_step_${uid}`);
-      } catch (_) {}
-    }
-    setShowOnboarding(false);
-    if (stored) {
-      const updated = { ...stored, onboardingCompleted: true, isNewRegistration: false };
-      setUser(updated);
-      updateStoredUser(updated);
-    }
-  }, [user]);
-
-  const handleOpenTutorial = useCallback(() => {
-    setShowOnboarding(true);
-  }, []);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [aiConfigured, setAiConfigured] = useState(false);
 
   // Compute initial route based on URL and user session
   const [routeState, setRouteState] = useState(() => {
@@ -161,6 +143,48 @@ function App() {
   });
 
   const { view, activePage } = routeState;
+
+  // Ensure chat panel closes if user navigates out of the authenticated app shell
+  useEffect(() => {
+    if (view !== 'app' && chatOpen) {
+      setChatOpen(false);
+    }
+  }, [view, chatOpen]);
+
+  // Check AI Assistant configuration status for the sidebar status indicator
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    chatAPI.getStatus()
+      .then((res) => {
+        if (active) setAiConfigured(Boolean(res?.data?.configured));
+      })
+      .catch(() => {
+        if (active) setAiConfigured(false);
+      });
+    return () => { active = false; };
+  }, [user]);
+
+  const handleOnboardingComplete = useCallback(() => {
+    const stored = getStoredUser();
+    const uid = stored?._id || stored?.id || user?._id || user?.id;
+    if (uid) {
+      try {
+        localStorage.setItem(`cf_onboarding_dismissed_${uid}`, 'true');
+        localStorage.removeItem(`cf_onboarding_step_${uid}`);
+      } catch (_) {}
+    }
+    setShowOnboarding(false);
+    if (stored) {
+      const updated = { ...stored, onboardingCompleted: true, isNewRegistration: false };
+      setUser(updated);
+      updateStoredUser(updated);
+    }
+  }, [user]);
+
+  const handleOpenTutorial = useCallback(() => {
+    setShowOnboarding(true);
+  }, []);
 
   // Sync browser URL if initial route required replaceState
   useEffect(() => {
@@ -234,6 +258,7 @@ function App() {
     const handleAuthExpired = () => {
       clearAuth();
       setUser(null);
+      setChatOpen(false);
       setReturnUrl(window.location.pathname);
       setRouteState({ view: 'login', activePage: 'dashboard', path: '/login' });
       window.history.pushState(null, '', '/login');
@@ -299,6 +324,7 @@ function App() {
   const handleLogout = useCallback(() => {
     clearAuth();
     setUser(null);
+    setChatOpen(false);
     navigateTo('landing', 'dashboard', '/');
   }, [navigateTo]);
 
@@ -311,147 +337,184 @@ function App() {
     navigateTo('contact', 'dashboard', '/contact');
   }, [navigateTo]);
 
-  // ── PUBLIC VIEWS ──────────────────────────────────────────────
-  if (view === 'landing') {
-    return (
-      <Suspense fallback={<Spinner />}>
-        <LandingPage
-          user={user}
-          onEnter={user ? () => handleNavigate('dashboard') : handleGoRegister}
-          onSignIn={user ? () => handleNavigate('dashboard') : handleGoLogin}
-          onGoContact={handleGoContact}
-        />
-      </Suspense>
-    );
-  }
+  const handleChatNavigate = useCallback((target) => {
+    if (target === 'landing') return handleGoLanding();
+    if (target === 'login' || target === 'signin') return handleGoLogin();
+    if (target === 'register' || target === 'signup') return handleGoRegister();
+    if (target === 'forgot-password') return handleGoForgotPassword();
+    if (target === 'contact') return handleGoContact();
+    if (PAGE_TO_PATH[target]) {
+      if (user) {
+        return handleNavigate(target);
+      }
+      setReturnUrl(PAGE_TO_PATH[target]);
+      return handleGoLogin();
+    }
+  }, [user, handleGoLanding, handleGoLogin, handleGoRegister, handleGoForgotPassword, handleGoContact, handleNavigate]);
 
-  if (view === 'contact') {
-    return (
-      <Suspense fallback={<Spinner />}>
-        <ContactPage
-          onGoLanding={handleGoLanding}
-          onGoDashboard={() => handleNavigate('dashboard')}
-          user={user}
-        />
-      </Suspense>
-    );
-  }
+  const renderActiveView = () => {
+    // ── PUBLIC VIEWS ──────────────────────────────────────────────
+    if (view === 'landing') {
+      return (
+        <Suspense fallback={<Spinner />}>
+          <LandingPage
+            user={user}
+            onEnter={user ? () => handleNavigate('dashboard') : handleGoRegister}
+            onSignIn={user ? () => handleNavigate('dashboard') : handleGoLogin}
+            onGoContact={handleGoContact}
+          />
+        </Suspense>
+      );
+    }
 
-  if (view === 'not-found') {
-    return (
-      <Suspense fallback={<Spinner />}>
-        <NotFoundPage
-          onGoLanding={handleGoLanding}
-          onGoDashboard={user ? () => handleNavigate('dashboard') : null}
-          onNavigate={handleNavigate}
-          user={user}
-        />
-      </Suspense>
-    );
-  }
+    if (view === 'contact') {
+      return (
+        <Suspense fallback={<Spinner />}>
+          <ContactPage
+            onGoLanding={handleGoLanding}
+            onGoDashboard={() => handleNavigate('dashboard')}
+            user={user}
+          />
+        </Suspense>
+      );
+    }
 
-  if (view === 'login') {
-    return (
-      <Suspense fallback={<Spinner />}>
-        <LoginPage
-          onLogin={handleLogin}
-          onGoRegister={handleGoRegister}
-          onGoLanding={handleGoLanding}
-          onGoForgotPassword={handleGoForgotPassword}
-        />
-      </Suspense>
-    );
-  }
+    if (view === 'not-found') {
+      return (
+        <Suspense fallback={<Spinner />}>
+          <NotFoundPage
+            onGoLanding={handleGoLanding}
+            onGoDashboard={user ? () => handleNavigate('dashboard') : null}
+            onNavigate={handleNavigate}
+            user={user}
+          />
+        </Suspense>
+      );
+    }
 
-  if (view === 'register') {
-    return (
-      <Suspense fallback={<Spinner />}>
-        <RegisterPage
-          onLogin={handleLogin}
-          onGoLogin={handleGoLogin}
-          onGoLanding={handleGoLanding}
-        />
-      </Suspense>
-    );
-  }
+    if (view === 'login') {
+      return (
+        <Suspense fallback={<Spinner />}>
+          <LoginPage
+            onLogin={handleLogin}
+            onGoRegister={handleGoRegister}
+            onGoLanding={handleGoLanding}
+            onGoForgotPassword={handleGoForgotPassword}
+          />
+        </Suspense>
+      );
+    }
 
-  if (view === 'forgot-password') {
-    return (
-      <Suspense fallback={<Spinner />}>
-        <ForgotPasswordPage
-          onGoLogin={handleGoLogin}
-          onGoLanding={handleGoLanding}
-        />
-      </Suspense>
-    );
-  }
+    if (view === 'register') {
+      return (
+        <Suspense fallback={<Spinner />}>
+          <RegisterPage
+            onLogin={handleLogin}
+            onGoLogin={handleGoLogin}
+            onGoLanding={handleGoLanding}
+          />
+        </Suspense>
+      );
+    }
 
-  if (view === 'reset-password') {
-    return (
-      <Suspense fallback={<Spinner />}>
-        <ResetPasswordPage
-          token={routeState.token}
-          onGoLogin={handleGoLogin}
-          onGoForgotPassword={handleGoForgotPassword}
-        />
-      </Suspense>
-    );
-  }
+    if (view === 'forgot-password') {
+      return (
+        <Suspense fallback={<Spinner />}>
+          <ForgotPasswordPage
+            onGoLogin={handleGoLogin}
+            onGoLanding={handleGoLanding}
+          />
+        </Suspense>
+      );
+    }
 
-  // ── AUTHENTICATED APP ─────────────────────────────────────────
-  const PAGE_COMPONENTS = {
-    dashboard:       <DashboardPage onNavigate={handleNavigate} />,
-    subjects:        <SubjectsPage />,
-    tasks:           <TasksPage />,
-    exams:           <ExamsPage onNavigate={handleNavigate} />,
-    records:         <AcademicRecordsPage />,
-    attendance:      <AcademicRecordsPage />,
-    planner:         <StudyPlannerPage />,
-    analytics:       <AnalyticsPage />,
-    recommendations: <RecommendationsPage />,
-    profile:         <ProfilePage user={user} onLogout={handleLogout} onUserUpdate={handleUserUpdate} onOpenTutorial={handleOpenTutorial} />,
+    if (view === 'reset-password') {
+      return (
+        <Suspense fallback={<Spinner />}>
+          <ResetPasswordPage
+            token={routeState.token}
+            onGoLogin={handleGoLogin}
+            onGoForgotPassword={handleGoForgotPassword}
+          />
+        </Suspense>
+      );
+    }
+
+    // ── AUTHENTICATED APP ─────────────────────────────────────────
+    const PAGE_COMPONENTS = {
+      dashboard:       <DashboardPage onNavigate={handleNavigate} />,
+      subjects:        <SubjectsPage />,
+      tasks:           <TasksPage />,
+      exams:           <ExamsPage onNavigate={handleNavigate} />,
+      records:         <AcademicRecordsPage />,
+      attendance:      <AcademicRecordsPage />,
+      planner:         <StudyPlannerPage />,
+      analytics:       <AnalyticsPage />,
+      recommendations: <RecommendationsPage />,
+      profile:         <ProfilePage user={user} onLogout={handleLogout} onUserUpdate={handleUserUpdate} onOpenTutorial={handleOpenTutorial} />,
+    };
+
+    return (
+      <div className="app-shell">
+        <Suspense fallback={null}>
+          <Sidebar
+            activePage={activePage}
+            onNavigate={handleNavigate}
+            user={user}
+            onLogout={handleLogout}
+            mobileOpen={mobileOpen}
+            onMobileClose={() => setMobileOpen(false)}
+            onOpenTutorial={handleOpenTutorial}
+            chatOpen={chatOpen}
+            onToggleChat={() => setChatOpen((prev) => !prev)}
+            aiConfigured={aiConfigured}
+          />
+        </Suspense>
+        <div className="main-content">
+          <Suspense fallback={null}>
+            <Topbar
+              activePage={activePage}
+              onMobileToggle={() => setMobileOpen(o => !o)}
+              mobileOpen={mobileOpen}
+              user={user}
+              onNavigate={handleNavigate}
+            />
+          </Suspense>
+          <main role="main">
+            <Suspense fallback={<PageSpinner />}>
+              {PAGE_COMPONENTS[activePage] || PAGE_COMPONENTS.dashboard}
+            </Suspense>
+          </main>
+        </div>
+
+        {showOnboarding && (
+          <Suspense fallback={null}>
+            <OnboardingModal
+              user={user}
+              onComplete={handleOnboardingComplete}
+              onUserUpdate={handleUserUpdate}
+            />
+          </Suspense>
+        )}
+      </div>
+    );
   };
 
   return (
-    <div className="app-shell">
+    <>
+      {renderActiveView()}
       <Suspense fallback={null}>
-        <Sidebar
-          activePage={activePage}
-          onNavigate={handleNavigate}
+        <ChatWidget
           user={user}
-          onLogout={handleLogout}
-          mobileOpen={mobileOpen}
-          onMobileClose={() => setMobileOpen(false)}
-          onOpenTutorial={handleOpenTutorial}
+          view={view}
+          activePage={activePage}
+          onNavigate={handleChatNavigate}
+          isOpen={chatOpen}
+          onClose={() => setChatOpen(false)}
+          onStatusChange={setAiConfigured}
         />
       </Suspense>
-      <div className="main-content">
-        <Suspense fallback={null}>
-          <Topbar
-            activePage={activePage}
-            onMobileToggle={() => setMobileOpen(o => !o)}
-            mobileOpen={mobileOpen}
-            user={user}
-            onNavigate={handleNavigate}
-          />
-        </Suspense>
-        <main role="main">
-          <Suspense fallback={<PageSpinner />}>
-            {PAGE_COMPONENTS[activePage] || PAGE_COMPONENTS.dashboard}
-          </Suspense>
-        </main>
-      </div>
-
-      {showOnboarding && (
-        <Suspense fallback={null}>
-          <OnboardingModal
-            user={user}
-            onComplete={handleOnboardingComplete}
-            onUserUpdate={handleUserUpdate}
-          />
-        </Suspense>
-      )}
-    </div>
+    </>
   );
 }
 

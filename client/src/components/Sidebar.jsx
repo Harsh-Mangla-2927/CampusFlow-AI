@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react';
 import {
   LayoutDashboard, BookOpen, CheckSquare, FileText,
   ClipboardList, Calendar, BarChart2, Zap, User, LogOut,
-  GraduationCap, Sparkles,
+  GraduationCap, Sparkles, MessageSquare,
 } from 'lucide-react';
 import LogoutModal from './LogoutModal';
 
@@ -34,7 +34,18 @@ const NAV_SECTIONS = [
   },
 ];
 
-function Sidebar({ activePage, onNavigate, user, onLogout, mobileOpen, onMobileClose, onOpenTutorial }) {
+function Sidebar({
+  activePage,
+  onNavigate,
+  user,
+  onLogout,
+  mobileOpen,
+  onMobileClose,
+  onOpenTutorial,
+  chatOpen = false,
+  onToggleChat,
+  aiConfigured = false,
+}) {
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const logoutBtnRef = useRef(null);
 
@@ -107,6 +118,35 @@ function Sidebar({ activePage, onNavigate, user, onLogout, mobileOpen, onMobileC
                   </button>
                 );
               })}
+              {section.label === 'Intelligence' && onToggleChat && (
+                <button
+                  type="button"
+                  className={`sidebar-item${chatOpen ? ' active' : ''}`}
+                  onClick={() => { onToggleChat(); onMobileClose?.(); }}
+                  id="nav-ai-assistant"
+                  aria-expanded={chatOpen}
+                  aria-controls="campusflow-chat-panel"
+                  aria-label="AI Assistant"
+                >
+                  <MessageSquare size={14} strokeWidth={1.8} aria-hidden="true" />
+                  <span>AI Assistant</span>
+                  {aiConfigured && (
+                    <span
+                      title="AI Assistant Online"
+                      aria-label="AI Assistant Online"
+                      style={{
+                        marginLeft: 'auto',
+                        width: 6,
+                        height: 6,
+                        borderRadius: '50%',
+                        background: 'var(--success, #10B981)',
+                        boxShadow: '0 0 6px rgba(16, 185, 129, 0.5)',
+                        flexShrink: 0,
+                      }}
+                    />
+                  )}
+                </button>
+              )}
             </div>
           ))}
         </nav>
