@@ -16,6 +16,14 @@ server/.env.*
 client/.env
 client/.env.*
 !client/.env.example
+CE1/.env
+CE1/.env.*
+CE2/.env
+CE2/.env.*
+!CE2/.env.example
+FE/.env
+FE/.env.*
+!FE/.env.example
 *.env.local
 
 # Build output & Caches
@@ -23,6 +31,8 @@ dist/
 build/
 client/dist/
 client/build/
+FE/dist/
+FE/build/
 .vite/
 .cache/
 
@@ -61,4 +71,6 @@ coverage/
 # User Uploads
 server/uploads/avatars/*
 !server/uploads/avatars/.gitkeep
+CE2/uploads/avatars/*
+!CE2/uploads/avatars/.gitkeep
 
