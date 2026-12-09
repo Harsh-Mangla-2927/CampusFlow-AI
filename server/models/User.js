@@ -108,6 +108,12 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    reminderPreferences: {
+      enabled: { type: Boolean, default: true },
+      deadline24h: { type: Boolean, default: true },
+      attendanceDropping: { type: Boolean, default: true },
+      conflictAlerts: { type: Boolean, default: true },
+    },
     passwordResetToken: {
       type: String,
       select: false,

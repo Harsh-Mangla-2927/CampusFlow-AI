@@ -71,10 +71,17 @@ const chatLimiter = createRateLimiter({
   message: 'Too many assistant requests. Please wait a minute before sending another message.',
 });
 
+const reminderLimiter = createRateLimiter({
+  windowMs: 60 * 1000, // 1 minute
+  max: 10,
+  message: 'Too many manual reminder sweep requests. Please wait a minute before trying again.',
+});
+
 module.exports = {
   createRateLimiter,
   authLimiter,
   otpLimiter,
   passwordResetLimiter,
   chatLimiter,
+  reminderLimiter,
 };
