@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile &amp; API — CampusFlow AI CE1</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="ce1-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="ce1-topbar"></header>
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <div class="page-kicker">Student Account &amp; Connection</div>
+            <h1 class="page-h1">Profile &amp; Settings</h1>
+            <p class="page-sub">Manage your university profile and backend API endpoint.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <section class="card">
+            <h2 class="card-title">Student Profile</h2>
+            <form id="ce1-profile-form">
+              <div class="form-group">
+                <label class="form-label" for="prof-name">Full Name</label>
+                <input class="form-control" id="prof-name" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prof-email">Email</label>
+                <input class="form-control" id="prof-email" disabled />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prof-university">University</label>
+                <input class="form-control" id="prof-university" required />
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="prof-course">Course</label>
+                  <input class="form-control" id="prof-course" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prof-semester">Semester</label>
+                  <input class="form-control" id="prof-semester" type="number" min="1" max="8" required />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Profile</button>
+            </form>
+          </section>
+
+          <section class="card">
+            <h2 class="card-title">Backend API Configuration (CE2)</h2>
+            <p class="muted" style="margin-top:0;">
+              Configure the Express backend API base URL that this CE1 client communicates with.
+            </p>
+            <form id="ce1-api-form">
+              <div class="form-group">
+                <label class="form-label" for="ce1-api-base">API Base URL</label>
+                <input class="form-control mono" id="ce1-api-base" placeholder="http://localhost:8000/api" />
+              </div>
+              <button type="submit" class="btn">Update API URL</button>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/profile.js"></script>
+</body>
+</html>

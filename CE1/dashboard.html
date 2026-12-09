@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — CampusFlow AI CE1</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="ce1-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="ce1-topbar"></header>
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <div class="page-kicker">Academic Intelligence Hub</div>
+            <h1 class="page-h1">Dashboard</h1>
+            <p class="page-sub" id="m-briefing">Loading your academic health summary...</p>
+          </div>
+          <button type="button" class="btn btn-sm" id="ce1-refresh-btn">Refresh Data</button>
+        </div>
+
+        <div id="ce1-dash-status" class="alert hidden"></div>
+        <div id="ce1-conflict-box"></div>
+
+        <div class="grid-4">
+          <div class="card">
+            <div class="card-title">Academic Health</div>
+            <div class="metric-value" id="m-health">—</div>
+            <div class="metric-sub" id="m-subjects-sub">0 active subjects</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Overall Attendance</div>
+            <div class="metric-value" id="m-attendance">—</div>
+            <div class="metric-sub">Target threshold: 75%</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Pending Tasks</div>
+            <div class="metric-value" id="m-tasks">0</div>
+            <div class="metric-sub">Scored by Priority Engine</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Upcoming Exams</div>
+            <div class="metric-value" id="m-exams">0</div>
+            <div class="metric-sub">Within next 14 days</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <section class="card">
+            <h2 class="card-title">Prioritized Focus Queue</h2>
+            <div class="list-stack" id="ce1-focus-list">
+              <div class="muted">Loading tasks...</div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2 class="card-title">Subject Attendance Snapshot</h2>
+            <div class="list-stack" id="ce1-subjects-list">
+              <div class="muted">Loading subjects...</div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

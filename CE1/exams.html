@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exams &amp; Planner — CampusFlow AI CE1</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="ce1-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="ce1-topbar"></header>
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <div class="page-kicker">Assessment &amp; Revision</div>
+            <h1 class="page-h1">Exams &amp; Study Planner</h1>
+            <p class="page-sub">Track scheduled exams and generate day-by-day study schedules.</p>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:20px;">
+          <section class="card">
+            <h2 class="card-title">Schedule Exam</h2>
+            <form id="ce1-exam-form">
+              <div class="form-group">
+                <label class="form-label" for="exam-subject">Subject</label>
+                <select class="form-control" id="exam-subject" required></select>
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="exam-name">Exam Title</label>
+                  <input class="form-control" id="exam-name" required placeholder="Mid-Term Examination" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="exam-date">Exam Date</label>
+                  <input class="form-control" id="exam-date" type="date" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="exam-difficulty">Difficulty</label>
+                  <select class="form-control" id="exam-difficulty">
+                    <option value="Medium">Medium</option>
+                    <option value="Easy">Easy</option>
+                    <option value="Hard">Hard</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="exam-target">Target Score (%)</label>
+                  <input class="form-control" id="exam-target" type="number" min="0" max="100" value="80" />
+                </div>
+                <div class="form-group full">
+                  <label class="form-label" for="exam-syllabus">Syllabus Topics (comma-separated)</label>
+                  <input class="form-control" id="exam-syllabus" placeholder="Normalization, Transactions, Indexing" />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Add Exam</button>
+            </form>
+          </section>
+
+          <section class="card">
+            <h2 class="card-title">Generate Study Plan</h2>
+            <form id="ce1-plan-form">
+              <div class="form-group">
+                <label class="form-label" for="plan-subject">Subject</label>
+                <select class="form-control" id="plan-subject" required></select>
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="plan-title">Plan Title</label>
+                  <input class="form-control" id="plan-title" required placeholder="DBMS Final Revision" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="plan-date">Target Exam Date</label>
+                  <input class="form-control" id="plan-date" type="date" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="plan-hours">Hours / Day</label>
+                  <input class="form-control" id="plan-hours" type="number" step="0.5" min="0.5" max="12" value="2.5" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="plan-difficulty">Difficulty</label>
+                  <select class="form-control" id="plan-difficulty">
+                    <option value="Medium">Medium</option>
+                    <option value="Easy">Easy</option>
+                    <option value="Hard">Hard</option>
+                  </select>
+                </div>
+                <div class="form-group full">
+                  <label class="form-label" for="plan-topics">Topics (comma-separated)</label>
+                  <input class="form-control" id="plan-topics" placeholder="Unit 1, Unit 2, Mock Paper" />
+                </div>
+              </div>
+              <button type="submit" class="btn">Generate Plan</button>
+            </form>
+          </section>
+        </div>
+
+        <div class="grid-2">
+          <section class="card">
+            <h2 class="card-title">Scheduled Exams</h2>
+            <div class="list-stack" id="ce1-exams-list">
+              <div class="muted">Loading exams...</div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2 class="card-title">Active Study Plans</h2>
+            <div id="ce1-plans-list">
+              <div class="muted">Loading study plans...</div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/exams.js"></script>
+</body>
+</html>

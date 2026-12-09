@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusFlow AI — CE1 Vanilla Web Client</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="landing-nav">
+    <a class="brand" href="index.html" style="border:none;margin:0;padding:0;">
+      <span class="brand-mark">CF</span>
+      <span class="brand-name">CampusFlow <span>CE1</span></span>
+    </a>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <a class="btn btn-sm" href="login.html">Sign In</a>
+      <a class="btn btn-sm btn-primary" href="register.html">Register</a>
+    </div>
+  </header>
+
+  <main class="landing-hero">
+    <div>
+      <div class="page-kicker">CE1 · Recreated Vanilla HTML / CSS / JavaScript</div>
+      <h1 class="hero-title">Academic Life, <span>Intelligently</span> Organized.</h1>
+      <p class="muted" style="font-size:15px;margin-bottom:22px;">
+        Standalone HTML5, CSS3, and Vanilla JavaScript frontend for CampusFlow AI. Connects directly to the
+        Express + MongoDB backend API (CE2) for Email OTP authentication, task prioritization, attendance
+        tracking, exam scheduling, and study plans.
+      </p>
+
+      <div id="ce1-health-banner" class="alert" style="margin-bottom:20px;">
+        Checking backend API connection...
+      </div>
+
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <a class="btn btn-primary" href="login.html">Sign In with University Email</a>
+        <a class="btn" href="register.html">Create Student Account</a>
+        <a class="btn hidden" id="ce1-open-dash-btn" href="dashboard.html">Open Dashboard</a>
+      </div>
+    </div>
+
+    <div>
+      <img class="hero-img" src="assets/hero-portal.jpg" alt="CampusFlow AI Academic Workspace" />
+    </div>
+  </main>
+
+  <section class="page-content" style="padding-top:0;">
+    <div class="grid-4">
+      <div class="card">
+        <div class="card-title">01 · Email OTP Auth</div>
+        <div class="muted">Educational domain validation, JWT sessions, and 6-digit OTP verification.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">02 · Priority Engine</div>
+        <div class="muted">Tasks automatically scored and ranked by urgency, academic weight, effort, and difficulty.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">03 · Attendance Radar</div>
+        <div class="muted">Track present/absent lectures and calculate exact recovery classes or safe miss buffers.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">04 · Exams &amp; Planner</div>
+        <div class="muted">Schedule upcoming exams and generate day-by-day revision plans via REST APIs.</div>
+      </div>
+    </div>
+  </section>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    (function () {
+      const dashBtn = document.getElementById('ce1-open-dash-btn');
+      if (window.CE1Config.getToken() && dashBtn) {
+        dashBtn.classList.remove('hidden');
+      }
+      const banner = document.getElementById('ce1-health-banner');
+      window.CE1Api.health()
+        .then((res) => {
+          banner.className = 'alert alert-success';
+          banner.textContent = `Backend Connected (${window.CE1Config.getApiBaseUrl()}) · Database: ${res.database || 'connected'}`;
+        })
+        .catch((err) => {
+          banner.className = 'alert alert-warning';
+          banner.textContent = err.message;
+        });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attendance — CampusFlow AI CE1</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="ce1-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="ce1-topbar"></header>
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <div class="page-kicker">Attendly Intelligence</div>
+            <h1 class="page-h1">Attendance Tracker</h1>
+            <p class="page-sub">Overall attendance: <strong id="ce1-att-overall">Loading...</strong></p>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:20px;">
+          <section class="card">
+            <h2 class="card-title">Quick Mark Class Session</h2>
+            <form id="ce1-att-mark-form">
+              <div class="form-group">
+                <label class="form-label" for="att-subject">Subject</label>
+                <select class="form-control" id="att-subject" required></select>
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="att-status">Status</label>
+                  <select class="form-control" id="att-status">
+                    <option value="PRESENT">PRESENT</option>
+                    <option value="ABSENT">ABSENT</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="att-date">Date</label>
+                  <input class="form-control" id="att-date" type="date" required />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Record Attendance</button>
+            </form>
+          </section>
+
+          <section class="card">
+            <h2 class="card-title">Bunk &amp; Recovery Calculator</h2>
+            <form id="ce1-att-calc-form">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="calc-attended">Attended Classes</label>
+                  <input class="form-control" id="calc-attended" type="number" min="0" value="18" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="calc-conducted">Total Conducted</label>
+                  <input class="form-control" id="calc-conducted" type="number" min="1" value="25" required />
+                </div>
+                <div class="form-group full">
+                  <label class="form-label" for="calc-target">Target %</label>
+                  <input class="form-control" id="calc-target" type="number" min="50" max="100" value="75" required />
+                </div>
+              </div>
+              <button type="submit" class="btn">Calculate Buffer / Recovery</button>
+            </form>
+            <div id="ce1-calc-result" class="alert hidden" style="margin-top:12px;margin-bottom:0;"></div>
+          </section>
+        </div>
+
+        <section class="card">
+          <h2 class="card-title">Subject Attendance Breakdown</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Subject</th>
+                  <th>Attended / Total</th>
+                  <th>Percentage</th>
+                  <th>Standing</th>
+                  <th>Guidance</th>
+                </tr>
+              </thead>
+              <tbody id="ce1-att-tbody">
+                <tr><td colspan="5" class="muted">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/attendance.js"></script>
+</body>
+</html>
