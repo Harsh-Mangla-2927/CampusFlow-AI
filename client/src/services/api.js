@@ -366,6 +366,47 @@ export const chatAPI = {
   send: (payload) => request('/chat', { method: 'POST', body: JSON.stringify(payload) }),
 };
 
+// ── AI Academic Scanner API ─────────────────────────────────
+
+export const aiAPI = {
+  parseDocument: async (file, focusFilter = '') => {
+    const token = getToken();
+    const formData = new FormData();
+    formData.append('document', file);
+    if (focusFilter && focusFilter.trim()) {
+      formData.append('focus', focusFilter.trim());
+    }
+
+    let res;
+    try {
+      res = await fetch(`${BASE_URL}/ai/parse-document`, {
+        method: 'POST',
+        headers: {
+          ...(token && { Authorization: `Bearer ${token}` }),
+        },
+        body: formData,
+      });
+    } catch {
+      throw new Error('Unable to connect to the server. Please ensure the backend is running.');
+    }
+
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      if (res.status === 401) {
+        const wasLoggedIn = Boolean(getToken());
+        clearAuth();
+        if (wasLoggedIn) {
+          window.dispatchEvent(new CustomEvent('auth:expired'));
+        }
+      }
+      throw new Error((data && data.message) || `Failed to scan document (${res.status})`);
+    }
+    return data;
+  },
+  importExtracted: (payload) =>
+    request('/ai/import-extracted', { method: 'POST', body: JSON.stringify(payload) }),
+};
+
 // ── Reminders API ─────────────────────────────────────────────
 
 export const remindersAPI = {
