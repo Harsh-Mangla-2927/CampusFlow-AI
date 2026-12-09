@@ -359,6 +359,13 @@ export const contactAPI = {
   send: (data) => request('/contact', { method: 'POST', body: JSON.stringify(data) }),
 };
 
+// ── Chat API ──────────────────────────────────────────────────
+
+export const chatAPI = {
+  getStatus: () => request('/chat/status'),
+  send: (payload) => request('/chat', { method: 'POST', body: JSON.stringify(payload) }),
+};
+
 // ── Health Check ──────────────────────────────────────────────
 
 export const healthAPI = { check: () => request('/health') };
