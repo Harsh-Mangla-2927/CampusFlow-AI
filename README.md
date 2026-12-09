@@ -294,6 +294,10 @@ EMAIL_FROM=CampusFlow AI <your_email@gmail.com>
 OTP_EXPIRY_MINUTES=5
 OTP_MAX_ATTEMPTS=5
 OTP_RESEND_COOLDOWN_SECONDS=60
+
+# AI Chatbot Assistant (Google Gemini)
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 **Frontend (`client/.env`):**
@@ -356,6 +360,7 @@ npm test
 npm run test:math        # Attendance mathematical edge cases & insight heuristics (16 tests)
 npm run test:records     # Grade card, circular parser, and database student isolation (22 tests)
 npm run test:onboarding  # Onboarding tutorial state and attendance badge logic (10 tests)
+npm run test:chat        # AI Chatbot validation, tool-calling, confirmation gate & rate limits
 
 # 2. Run OTP Security & Cryptography Verification
 node test_otp_auth_flow.js
