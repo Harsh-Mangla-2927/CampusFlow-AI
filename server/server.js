@@ -18,6 +18,7 @@ const studyPlanRoutes = require('./routes/studyPlanRoutes');
 const intelligenceRoutes = require('./routes/intelligenceRoutes');
 const contactRoutes = require('./routes/contactRoutes');
 const chatRoutes = require('./routes/chatRoutes');
+const aiRoutes = require('./routes/aiRoutes');
 const reminderRoutes = require('./routes/reminderRoutes');
 const { initReminderScheduler, stopReminderScheduler } = require('./services/reminderService');
 
@@ -110,6 +111,7 @@ app.use('/api/exams', examRoutes);
 app.use('/api/study-plans', studyPlanRoutes);
 app.use('/api/contact', contactRoutes);
 app.use('/api/chat', chatRoutes);
+app.use('/api/ai', aiRoutes);
 app.use('/api/reminders', reminderRoutes);
 app.use('/api', intelligenceRoutes); // /api/dashboard, /api/analytics, etc.
 
