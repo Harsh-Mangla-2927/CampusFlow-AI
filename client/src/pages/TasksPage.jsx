@@ -3,10 +3,11 @@ import { tasksAPI, subjectsAPI } from '../services/api';
 import { LoadingState, ErrorState, EmptyState, Modal } from '../components/SharedComponents';
 import {
   CheckSquare, Plus, Edit2, Trash2, Clock, Calendar,
-  AlertTriangle, Filter, CheckCircle2, AlertCircle
+  AlertTriangle, Filter, CheckCircle2, AlertCircle, Sparkles
 } from 'lucide-react';
 import { deadlineLabel, getPriorityBadgeClass } from '../utils/helpers';
 import { useToast } from '../components/Toast';
+import AutopilotImportModal from '../components/AutopilotImportModal';
 
 const STATUS_OPTIONS = ['Pending', 'In Progress', 'Completed'];
 const TYPE_OPTIONS   = ['Assignment', 'Lab', 'Project', 'Quiz', 'Other'];
@@ -141,6 +142,7 @@ export default function TasksPage() {
   const [deleteConfirm, setDeleteConfirm] = useState(null);
   const [saving, setSaving]     = useState(false);
   const [filter, setFilter]     = useState('All');
+  const [autopilotOpen, setAutopilotOpen] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -253,16 +255,34 @@ export default function TasksPage() {
             Assignments, laboratories, and milestones prioritized dynamically by urgency and credits.
           </p>
         </div>
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={() => setModal({ type: 'add' })}
-          id="btn-add-task"
-          style={{ gap: 6 }}
-        >
-          <Plus size={14} strokeWidth={2.5} aria-hidden="true" />
-          <span>Add Task</span>
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => setAutopilotOpen(true)}
+            id="btn-tasks-autopilot"
+            style={{
+              background: 'rgba(255, 77, 0, 0.12)',
+              borderColor: 'rgba(255, 77, 0, 0.5)',
+              color: '#FF4D00',
+              fontWeight: 700,
+              gap: 6,
+            }}
+          >
+            <Sparkles size={14} strokeWidth={2.2} aria-hidden="true" />
+            <span>AI Academic Scanner</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => setModal({ type: 'add' })}
+            id="btn-add-task"
+            style={{ gap: 6 }}
+          >
+            <Plus size={14} strokeWidth={2.5} aria-hidden="true" />
+            <span>Add Task</span>
+          </button>
+        </div>
       </div>
 
       {/* ── METRICS STRIP ── */}
@@ -625,6 +645,12 @@ export default function TasksPage() {
           </div>
         </div>
       </Modal>
+
+      <AutopilotImportModal
+        isOpen={autopilotOpen}
+        onClose={() => setAutopilotOpen(false)}
+        onImported={load}
+      />
     </div>
   );
 }

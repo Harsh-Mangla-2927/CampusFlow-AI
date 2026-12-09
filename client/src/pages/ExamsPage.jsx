@@ -3,10 +3,11 @@ import { examsAPI, subjectsAPI } from '../services/api';
 import { LoadingState, ErrorState, EmptyState, Modal } from '../components/SharedComponents';
 import {
   FileText, Plus, Edit2, Trash2, Calendar, Clock,
-  AlertTriangle, CheckCircle2, AlertCircle, Zap
+  AlertTriangle, CheckCircle2, AlertCircle, Zap, Sparkles
 } from 'lucide-react';
 import { formatDate } from '../utils/helpers';
 import { useToast } from '../components/Toast';
+import AutopilotImportModal from '../components/AutopilotImportModal';
 
 const DIFFICULTY_OPTIONS = ['Easy', 'Medium', 'Hard', 'Very Hard'];
 const STATUS_OPTIONS     = ['Upcoming', 'Completed', 'Cancelled'];
@@ -196,6 +197,7 @@ export default function ExamsPage({ onNavigate }) {
   const [deleteConfirm, setDeleteConfirm] = useState(null);
   const [saving, setSaving]     = useState(false);
   const [filter, setFilter]     = useState('All');
+  const [autopilotOpen, setAutopilotOpen] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -299,16 +301,34 @@ export default function ExamsPage({ onNavigate }) {
             Scheduled examinations, internal tests, target benchmark scores, and conflict monitoring.
           </p>
         </div>
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={() => setModal({ type: 'add' })}
-          id="btn-add-exam"
-          style={{ gap: 6 }}
-        >
-          <Plus size={14} strokeWidth={2.5} aria-hidden="true" />
-          <span>Schedule Exam</span>
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => setAutopilotOpen(true)}
+            id="btn-exams-autopilot"
+            style={{
+              background: 'rgba(255, 77, 0, 0.12)',
+              borderColor: 'rgba(255, 77, 0, 0.5)',
+              color: '#FF4D00',
+              fontWeight: 700,
+              gap: 6,
+            }}
+          >
+            <Sparkles size={14} strokeWidth={2.2} aria-hidden="true" />
+            <span>AI Academic Scanner</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => setModal({ type: 'add' })}
+            id="btn-add-exam"
+            style={{ gap: 6 }}
+          >
+            <Plus size={14} strokeWidth={2.5} aria-hidden="true" />
+            <span>Schedule Exam</span>
+          </button>
+        </div>
       </div>
 
       {/* ── METRIC STRIP ── */}
@@ -667,6 +687,12 @@ export default function ExamsPage({ onNavigate }) {
           </div>
         </div>
       </Modal>
+
+      <AutopilotImportModal
+        isOpen={autopilotOpen}
+        onClose={() => setAutopilotOpen(false)}
+        onImported={load}
+      />
     </div>
   );
 }

@@ -4,13 +4,15 @@ import { LoadingState, ErrorState, AcademicHealthRing, ProgressBar } from '../co
 import { getGreeting, deadlineLabel, getPriorityBadgeClass } from '../utils/helpers';
 import {
   RefreshCw, AlertTriangle, ArrowRight, BookOpen, CheckSquare, FileText,
-  Activity, Plus, Calendar, ShieldCheck, Clock, Zap
+  Activity, Plus, Calendar, ShieldCheck, Clock, Zap, Sparkles
 } from 'lucide-react';
+import AutopilotImportModal from '../components/AutopilotImportModal';
 
 export default function DashboardPage({ onNavigate }) {
   const [data, setData]       = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState('');
+  const [autopilotOpen, setAutopilotOpen] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -133,6 +135,23 @@ export default function DashboardPage({ onNavigate }) {
 
         {/* Quick Actions Bar */}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => setAutopilotOpen(true)}
+            id="dash-autopilot-import"
+            title="Scan any datesheet, attendance screenshot, syllabus, or academic photo/PDF with Gemini AI"
+            style={{
+              background: 'rgba(255, 77, 0, 0.12)',
+              borderColor: 'rgba(255, 77, 0, 0.5)',
+              color: '#FF4D00',
+              fontWeight: 700,
+              gap: 6,
+            }}
+          >
+            <Sparkles size={13} strokeWidth={2.2} aria-hidden="true" />
+            <span>AI Academic Scanner</span>
+          </button>
           <button
             type="button"
             className="btn btn-secondary btn-sm"
@@ -844,6 +863,12 @@ export default function DashboardPage({ onNavigate }) {
           <span>Sync Workspace</span>
         </button>
       </div>
+
+      <AutopilotImportModal
+        isOpen={autopilotOpen}
+        onClose={() => setAutopilotOpen(false)}
+        onImported={load}
+      />
     </div>
   );
 }
