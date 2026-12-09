@@ -4,10 +4,15 @@
   "description": "CampusFlow AI — Your Academic Life, Intelligently Organized. Full-stack MERN academic productivity platform.",
   "main": "index.js",
   "scripts": {
-    "server": "cd server && npm run dev",
-    "client": "cd client && npm run dev",
-    "seed": "cd server && npm run seed",
-    "install:all": "cd server && npm install && cd ../client && npm install"
+    "ce1": "cd CE1 && npm start",
+    "ce2": "cd CE2 && npm run dev",
+    "fe": "cd FE && npm run dev",
+    "server": "cd CE2 && npm run dev",
+    "client": "cd FE && npm run dev",
+    "seed": "cd CE2 && npm run seed",
+    "test": "cd CE2 && npm test",
+    "build": "cd FE && npm run build",
+    "install:all": "cd CE2 && npm install && cd ../FE && npm install"
   },
   "keywords": [],
   "author": "Harsh Mangla",

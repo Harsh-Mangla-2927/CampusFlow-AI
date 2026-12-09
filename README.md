@@ -5,6 +5,20 @@ CampusFlow AI is an academic intelligence platform engineered to assist universi
 
 ---
 
+## Repository Organization (Evaluation Structure)
+
+This repository is organized into three standalone project directories:
+
+| Directory | Role | Stack | Setup Guide |
+| :--- | :--- | :--- | :--- |
+| **`CE1/`** | First Continuous Evaluation Web Client | Vanilla HTML5, CSS3 & JavaScript (zero React/Vite) | [CE1/README.md](CE1/README.md) |
+| **`CE2/`** | Backend REST API & Intelligence Engine | Node.js, Express 5, MongoDB (MVC + Services) | [CE2/README.md](CE2/README.md) |
+| **`FE/`** | Final React Frontend Application | React 18, Vite, CSS Design System | [FE/README.md](FE/README.md) |
+
+> **Note on `CE1/`:** The original pre-React CE1 source files were unavailable in Git history (repository commit history begins at `c7436fc` with React + Vite). `CE1/` is a **separate recreated vanilla HTML, CSS, and JavaScript implementation** built around CampusFlow AI's core workflows and integrated directly with the `CE2/` REST API.
+
+---
+
 ## 1. Project Overview & Problem Statement
 
 ### The Problem
@@ -156,7 +170,7 @@ The following diagram illustrates the interaction between student clients, the A
 │  CampusFlow AI Frontend (React 18 / Vite SPA)               │
 │  - SPA URL Synchronization & Protected Route Guards         │
 │  - Black & Neon Theme Design System                         │
-│  - Centralized API Fetch Client (client/src/services/api.js)│
+│  - Centralized API Fetch Client (FE/src/services/api.js)    │
 └──────────────────────────────┬──────────────────────────────┘
                                │ HTTP / JSON Requests
                                ▼
@@ -268,11 +282,11 @@ cd CampusFlow-AI
 
 ### 3. Configure Environment Variables
 
-**Backend (`server/.env`):**
+**Backend (`CE2/.env`):**
 ```bash
-cp server/.env.example server/.env
+cp CE2/.env.example CE2/.env
 ```
-Ensure your `server/.env` contains your preferred configuration:
+Ensure your `CE2/.env` contains your preferred configuration:
 ```ini
 PORT=8000
 NODE_ENV=development
@@ -300,27 +314,29 @@ GEMINI_API_KEY=your_gemini_api_key_here
 GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
-**Frontend (`client/.env`):**
+**Frontend (`FE/.env`):**
 ```bash
-cp client/.env.example client/.env
+cp FE/.env.example FE/.env
 ```
 
 ### 4. Install Dependencies
 ```bash
-# Install backend packages
-cd server
+# Install backend packages (CE2)
+cd CE2
 npm install
 
-# Install frontend packages
-cd ../client
+# Install React frontend packages (FE)
+cd ../FE
 npm install
 cd ..
 ```
 
+*(Note: `CE1/` uses zero external dependencies and runs directly with `cd CE1 && npm start`.)*
+
 ### 5. Seed Demo Evaluator Data (Recommended)
 To populate the database with realistic subjects, attendance records, tasks, and exams:
 ```bash
-cd server
+cd CE2
 npm run seed
 ```
 *Seeded Demo Account:*  
@@ -329,21 +345,28 @@ npm run seed
 
 ### 6. Start the Application
 
-**Terminal 1 — Backend API:**
+**Terminal 1 — Backend API (`CE2/`):**
 ```bash
-cd server
+cd CE2
 npm run dev
 ```
 *(Starts on `http://localhost:8000`)*
 
-**Terminal 2 — Frontend UI:**
+**Terminal 2 — React Frontend (`FE/`):**
 ```bash
-cd client
+cd FE
 npm run dev
 ```
 *(Starts on `http://localhost:5173`)*
 
-Open your browser to `http://localhost:5173` to explore the application.
+**Optional — Vanilla HTML/CSS/JS Frontend (`CE1/`):**
+```bash
+cd CE1
+npm start
+```
+*(Starts on `http://localhost:5500` and connects to `http://localhost:8000/api`)*
+
+Open `http://localhost:5173` (FE) or `http://localhost:5500` (CE1) in your browser to explore the application.
 
 ---
 
@@ -352,27 +375,30 @@ Open your browser to `http://localhost:5173` to explore the application.
 The codebase includes comprehensive automated test suites and validation scripts to guarantee mathematical correctness, authentication isolation, and operational integrity:
 
 ```bash
-# 1. Run All Server Test Suites (48 tests covering math, records, and onboarding)
-cd server
+# 1. Run All CE2 Backend Test Suites
+cd CE2
 npm test
 
 # Or run individual specialized suites:
 npm run test:math        # Attendance mathematical edge cases & insight heuristics (16 tests)
-npm run test:records     # Grade card, circular parser, and database student isolation (22 tests)
+npm run test:records     # Grade card, circular parser, and database student isolation (16 tests)
 npm run test:onboarding  # Onboarding tutorial state and attendance badge logic (10 tests)
-npm run test:chat        # AI Chatbot validation, tool-calling, confirmation gate & rate limits
+npm run test:chat        # AI Chatbot validation, tool-calling, confirmation gate & rate limits (13 tests)
+npm run test:google      # Google OAuth token verification & domain allowlist (6 tests)
+npm run test:reminders   # Smart Email Reminders evaluation, dedup & cron scheduler (10 tests)
+npm run test:autopilot   # AI Document Scanner parser & zero-duplicate upsert (7 tests)
 
-# 2. Run OTP Security & Cryptography Verification
+# 2. Run OTP Security & Cryptography Verification (requires CE2 running on port 8000)
 node test_otp_auth_flow.js
 
-# 3. Verify Frontend Production Build
-cd ../client
+# 3. Verify FE React Production Build
+cd ../FE
 npm run build
 ```
 
 To reset registered test users back to the clean demo account at any time:
 ```bash
-cd server
+cd CE2
 npm run clean:users
 ```
 
