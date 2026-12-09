@@ -50,6 +50,16 @@ const examSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    session: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    group: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     status: {
       type: String,
       enum: ['Upcoming', 'Completed'],
