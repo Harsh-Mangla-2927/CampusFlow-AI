@@ -1,4 +1,5 @@
 const Exam = require('../models/Exam');
+const reminderService = require('../services/reminderService');
 
 // @desc    Get all exams
 // @route   GET /api/exams
@@ -64,6 +65,7 @@ const createExam = async (req, res, next) => {
 
     const populated = await exam.populate('subject', 'name code color');
     res.status(201).json({ success: true, message: 'Exam created successfully.', data: populated });
+    reminderService.triggerRemindersForUser(req.user._id);
   } catch (error) {
     next(error);
   }
@@ -89,6 +91,7 @@ const updateExam = async (req, res, next) => {
 
     const updated = await exam.save();
     res.status(200).json({ success: true, message: 'Exam updated successfully.', data: updated });
+    reminderService.triggerRemindersForUser(req.user._id);
   } catch (error) {
     next(error);
   }

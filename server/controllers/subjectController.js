@@ -1,4 +1,5 @@
 const Subject = require('../models/Subject');
+const reminderService = require('../services/reminderService');
 
 // @desc    Get all subjects for logged-in user
 // @route   GET /api/subjects
@@ -81,6 +82,7 @@ const updateSubject = async (req, res, next) => {
 
     const updated = await subject.save();
     res.status(200).json({ success: true, message: 'Subject updated successfully.', data: updated });
+    reminderService.triggerRemindersForUser(req.user._id);
   } catch (error) {
     next(error);
   }

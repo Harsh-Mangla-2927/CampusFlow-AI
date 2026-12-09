@@ -1,5 +1,6 @@
 const Task = require('../models/Task');
 const { calculateTaskPriority, calculatePriorities } = require('../services/priorityEngine');
+const reminderService = require('../services/reminderService');
 
 // @desc    Get all tasks (with computed priorities)
 // @route   GET /api/tasks
@@ -82,6 +83,7 @@ const createTask = async (req, res, next) => {
       message: 'Task created successfully.',
       data: { ...populated.toObject(), priorityBreakdown: priority.breakdown },
     });
+    reminderService.triggerRemindersForUser(req.user._id);
   } catch (error) {
     next(error);
   }
@@ -120,6 +122,7 @@ const updateTask = async (req, res, next) => {
 
     const updated = await task.save();
     res.status(200).json({ success: true, message: 'Task updated successfully.', data: updated });
+    reminderService.triggerRemindersForUser(req.user._id);
   } catch (error) {
     next(error);
   }

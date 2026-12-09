@@ -20,6 +20,7 @@ const Subject = require('../models/Subject');
 const AttendanceSession = require('../models/AttendanceSession');
 const CodeBrigadeSession = require('../models/CodeBrigadeSession');
 const attendanceService = require('../services/attendanceService');
+const reminderService = require('../services/reminderService');
 const {
   calculateClassesToAttend,
   calculateClassesCanMiss,
@@ -87,6 +88,7 @@ const connectCodeBrigade = async (req, res, next) => {
       message: result.message,
       data: summary,
     });
+    if (result.syncSuccess) reminderService.triggerRemindersForUser(userId);
   } catch (error) {
     res.status(error.statusCode || 500).json({
       success: false,
@@ -115,6 +117,7 @@ const verifyCodeBrigadeOtp = async (req, res, next) => {
       message: result.message,
       data: summary,
     });
+    if (result.syncSuccess) reminderService.triggerRemindersForUser(userId);
   } catch (error) {
     res.status(error.statusCode || 500).json({
       success: false,
@@ -138,6 +141,7 @@ const syncAttendance = async (req, res, next) => {
       message: 'Attendance successfully synchronized with Code Brigade.',
       data: summary,
     });
+    reminderService.triggerRemindersForUser(userId);
   } catch (error) {
     // If upstream timed out or is unreachable, fetch current cached records without crashing
     const summary = await attendanceService.getDashboardSummary(userId);
@@ -446,6 +450,7 @@ const markAttendance = async (req, res, next) => {
         },
       },
     });
+    reminderService.triggerRemindersForUser(userId);
   } catch (error) {
     if (hasTx && session) {
       try { await session.abortTransaction(); } catch {}
@@ -550,6 +555,7 @@ const correctAttendance = async (req, res, next) => {
         },
       },
     });
+    reminderService.triggerRemindersForUser(userId);
   } catch (error) {
     if (hasTx && dbSession) {
       try { await dbSession.abortTransaction(); } catch {}

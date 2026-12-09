@@ -21,6 +21,13 @@ const generateChallengeToken = (payload) =>
     { expiresIn: '10m' }
   );
 
+const normalizeReminderPreferences = (prefs) => ({
+  enabled: prefs?.enabled !== undefined ? Boolean(prefs.enabled) : true,
+  deadline24h: prefs?.deadline24h !== undefined ? Boolean(prefs.deadline24h) : true,
+  attendanceDropping: prefs?.attendanceDropping !== undefined ? Boolean(prefs.attendanceDropping) : true,
+  conflictAlerts: prefs?.conflictAlerts !== undefined ? Boolean(prefs.conflictAlerts) : true,
+});
+
 const formatAuthUser = (user, { isNewRegistration = false } = {}) => ({
   _id: user._id,
   id: user._id,
@@ -37,6 +44,7 @@ const formatAuthUser = (user, { isNewRegistration = false } = {}) => ({
   onboardingCompleted: user.onboardingCompleted !== undefined && user.onboardingCompleted !== null
     ? Boolean(user.onboardingCompleted)
     : true,
+  reminderPreferences: normalizeReminderPreferences(user.reminderPreferences),
   isNewRegistration,
 });
 
@@ -447,6 +455,7 @@ const getMe = async (req, res, next) => {
     if (userObj.onboardingCompleted === undefined || userObj.onboardingCompleted === null) {
       userObj.onboardingCompleted = true;
     }
+    userObj.reminderPreferences = normalizeReminderPreferences(userObj.reminderPreferences);
     userObj.isNewRegistration = false;
     res.status(200).json({ success: true, data: { user: userObj } });
   } catch (error) {
@@ -484,6 +493,17 @@ const updateProfile = async (req, res, next) => {
 
     if (req.body.onboardingCompleted !== undefined) {
       user.onboardingCompleted = Boolean(req.body.onboardingCompleted);
+    }
+
+    if (req.body.reminderPreferences && typeof req.body.reminderPreferences === 'object') {
+      const current = normalizeReminderPreferences(user.reminderPreferences);
+      const incoming = req.body.reminderPreferences;
+      user.reminderPreferences = {
+        enabled: incoming.enabled !== undefined ? Boolean(incoming.enabled) : current.enabled,
+        deadline24h: incoming.deadline24h !== undefined ? Boolean(incoming.deadline24h) : current.deadline24h,
+        attendanceDropping: incoming.attendanceDropping !== undefined ? Boolean(incoming.attendanceDropping) : current.attendanceDropping,
+        conflictAlerts: incoming.conflictAlerts !== undefined ? Boolean(incoming.conflictAlerts) : current.conflictAlerts,
+      };
     }
 
     if (Object.keys(errors).length > 0) {
