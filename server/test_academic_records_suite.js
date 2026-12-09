@@ -60,10 +60,14 @@ async function runSuite() {
   // ── 1. Parser Tests on Verified University HTML ────────────────────────
   console.log('1. Grade Card & Examination Parser:');
 
-  const sampleHtmlPath = '/Users/harshmangla/.gemini/antigravity-ide/brain/979fa15c-decb-4a1a-9f10-3c17fee5377e/scratch/grade_card_sample.html';
+  const sampleHtmlPath = path.join(__dirname, 'fixtures', 'grade_card_sample.html');
   let sampleHtml = '';
-  if (fs.existsSync(sampleHtmlPath)) {
-    sampleHtml = fs.readFileSync(sampleHtmlPath, 'utf8');
+  try {
+    if (fs.existsSync(sampleHtmlPath)) {
+      sampleHtml = fs.readFileSync(sampleHtmlPath, 'utf8');
+    }
+  } catch (_) {
+    sampleHtml = '';
   }
 
   runTest('parseGradeCard safely handles null, undefined, or non-string input', () => {
