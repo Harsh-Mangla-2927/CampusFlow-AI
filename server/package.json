@@ -8,12 +8,13 @@
     "dev": "nodemon server.js",
     "seed": "node seed/seedData.js",
     "clean:users": "node scripts/cleanNonDemoUsers.js",
-    "test": "node test_attendance_edge_cases.js && node test_academic_records_suite.js && node test_onboarding_and_attendance_ui.js && node test_chat_suite.js && node test_google_auth.js",
+    "test": "node test_attendance_edge_cases.js && node test_academic_records_suite.js && node test_onboarding_and_attendance_ui.js && node test_chat_suite.js && node test_google_auth.js && node test_smart_reminders_suite.js",
     "test:math": "node test_attendance_edge_cases.js",
     "test:records": "node test_academic_records_suite.js",
     "test:onboarding": "node test_onboarding_and_attendance_ui.js",
     "test:chat": "node test_chat_suite.js",
-    "test:google": "node test_google_auth.js"
+    "test:google": "node test_google_auth.js",
+    "test:reminders": "node test_smart_reminders_suite.js"
   },
   "keywords": [],
   "author": "",
