@@ -20,25 +20,63 @@ const userSchema = new mongoose.Schema(
     },
     password: {
       type: String,
-      required: [true, 'Password is required'],
+      required: [
+        function () {
+          return this.authProvider !== 'google' && !this.googleId;
+        },
+        'Password is required',
+      ],
       minlength: [6, 'Password must be at least 6 characters'],
       select: false, // Never returned in queries by default
     },
+    authProvider: {
+      type: String,
+      enum: ['local', 'google'],
+      default: 'local',
+    },
+    googleId: {
+      type: String,
+      unique: true,
+      sparse: true,
+      default: undefined,
+    },
+    avatar: {
+      type: String,
+      default: null,
+    },
     university: {
       type: String,
-      required: [true, 'University is required'],
+      required: [
+        function () {
+          return this.authProvider !== 'google' && !this.googleId;
+        },
+        'University is required',
+      ],
       trim: true,
+      default: '',
     },
     course: {
       type: String,
-      required: [true, 'Course is required'],
+      required: [
+        function () {
+          return this.authProvider !== 'google' && !this.googleId;
+        },
+        'Course is required',
+      ],
       trim: true,
+      default: '',
     },
     semester: {
       type: Number,
-      required: [true, 'Semester is required'],
+      required: [
+        function () {
+          return this.authProvider !== 'google' && !this.googleId;
+        },
+        'Semester is required',
+      ],
       min: [1, 'Semester must be between 1 and 8'],
       max: [8, 'Semester must be between 1 and 8'],
+      default: 1,
     },
     profilePicture: {
       type: String,
@@ -86,13 +124,14 @@ const userSchema = new mongoose.Schema(
 
 // Hash password before saving (Mongoose 7+: async hooks must NOT call next())
 userSchema.pre('save', async function () {
-  if (!this.isModified('password')) return;
+  if (!this.isModified('password') || !this.password) return;
   const salt = await bcrypt.genSalt(12);
   this.password = await bcrypt.hash(this.password, salt);
 });
 
 // Method to compare entered password with hashed password
 userSchema.methods.matchPassword = async function (enteredPassword) {
+  if (!this.password || !enteredPassword) return false;
   return await bcrypt.compare(enteredPassword, this.password);
 };
 
