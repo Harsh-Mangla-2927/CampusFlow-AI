@@ -366,6 +366,13 @@ export const chatAPI = {
   send: (payload) => request('/chat', { method: 'POST', body: JSON.stringify(payload) }),
 };
 
+// ── Reminders API ─────────────────────────────────────────────
+
+export const remindersAPI = {
+  runNow: () => request('/reminders/run-now', { method: 'POST' }),
+  getLogs: () => request('/reminders/logs'),
+};
+
 // ── Health Check ──────────────────────────────────────────────
 
 export const healthAPI = { check: () => request('/health') };

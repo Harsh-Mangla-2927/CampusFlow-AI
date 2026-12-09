@@ -1,5 +1,5 @@
-import React, { useState, useRef } from 'react';
-import { clearAuth, authAPI, updateStoredUser } from '../services/api';
+import React, { useState, useRef, useEffect } from 'react';
+import { clearAuth, authAPI, remindersAPI, updateStoredUser } from '../services/api';
 import { useToast } from '../components/Toast';
 import LogoutModal from '../components/LogoutModal';
 import {
@@ -15,6 +15,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Sparkles,
+  Bell,
 } from 'lucide-react';
 
 function FieldError({ msg }) {
@@ -59,6 +60,27 @@ function ProfilePage({ user, onLogout, onUserUpdate, onOpenTutorial }) {
   // Password form
   const [pw, setPw] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const [pwErrors, setPwErrors] = useState({});
+
+  // Smart email reminder preferences state
+  const [reminderPrefs, setReminderPrefs] = useState(() => ({
+    enabled: user?.reminderPreferences?.enabled !== undefined ? Boolean(user.reminderPreferences.enabled) : true,
+    deadline24h: user?.reminderPreferences?.deadline24h !== undefined ? Boolean(user.reminderPreferences.deadline24h) : true,
+    attendanceDropping: user?.reminderPreferences?.attendanceDropping !== undefined ? Boolean(user.reminderPreferences.attendanceDropping) : true,
+    conflictAlerts: user?.reminderPreferences?.conflictAlerts !== undefined ? Boolean(user.reminderPreferences.conflictAlerts) : true,
+  }));
+  const [savingPrefs, setSavingPrefs] = useState(false);
+  const [runningSweep, setRunningSweep] = useState(false);
+
+  useEffect(() => {
+    if (user?.reminderPreferences) {
+      setReminderPrefs({
+        enabled: user.reminderPreferences.enabled !== undefined ? Boolean(user.reminderPreferences.enabled) : true,
+        deadline24h: user.reminderPreferences.deadline24h !== undefined ? Boolean(user.reminderPreferences.deadline24h) : true,
+        attendanceDropping: user.reminderPreferences.attendanceDropping !== undefined ? Boolean(user.reminderPreferences.attendanceDropping) : true,
+        conflictAlerts: user.reminderPreferences.conflictAlerts !== undefined ? Boolean(user.reminderPreferences.conflictAlerts) : true,
+      });
+    }
+  }, [user?.reminderPreferences]);
 
   const setP = (k, v) => {
     setPf(p => ({ ...p, [k]: v }));
@@ -232,6 +254,41 @@ function ProfilePage({ user, onLogout, onUserUpdate, onOpenTutorial }) {
     clearAuth();
     toast.info('Signed out successfully.');
     onLogout();
+  };
+
+  const handleToggleReminderPref = async (key) => {
+    if (savingPrefs) return;
+    const prev = reminderPrefs;
+    const next = { ...prev, [key]: !prev[key] };
+    setReminderPrefs(next);
+    setSavingPrefs(true);
+    try {
+      const res = await authAPI.updateProfile({ reminderPreferences: next });
+      const updatedUser = res.data?.user;
+      if (updatedUser) {
+        updateStoredUser(updatedUser);
+        if (onUserUpdate) onUserUpdate(updatedUser);
+      }
+      toast.success('Reminder preferences updated.');
+    } catch (err) {
+      setReminderPrefs(prev);
+      toast.error(err.message || 'Failed to update reminder preferences.');
+    } finally {
+      setSavingPrefs(false);
+    }
+  };
+
+  const handleRunRemindersNow = async () => {
+    if (runningSweep) return;
+    setRunningSweep(true);
+    try {
+      const res = await remindersAPI.runNow();
+      toast.success(res.message || 'Smart reminder check completed.');
+    } catch (err) {
+      toast.error(err.message || 'Failed to run smart reminder check.');
+    } finally {
+      setRunningSweep(false);
+    }
   };
 
   const displayUser = user || {};
@@ -642,6 +699,70 @@ function ProfilePage({ user, onLogout, onUserUpdate, onOpenTutorial }) {
             </div>
           </form>
         )}
+      </div>
+
+      {/* Smart Email Reminders Card */}
+      <div className="card" style={{ marginTop: 'var(--s6)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--s4)', marginBottom: 'var(--s4)' }}>
+          <div>
+            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--fg-faint)', display: 'flex', alignItems: 'center', gap: 'var(--s2)' }}>
+              <Bell size={12} style={{ color: 'var(--accent)' }} aria-hidden="true" /> Smart Email Reminders
+            </div>
+            <div style={{ fontSize: 13, color: 'var(--fg-muted)', marginTop: 4 }}>
+              Hourly alerts for 24-hour deadlines, attendance falling below 75%, and 48-hour workload conflicts (deduplicated per 24 hours).
+            </div>
+          </div>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={handleRunRemindersNow}
+            disabled={runningSweep || !reminderPrefs.enabled}
+            id="btn-run-reminders-now"
+          >
+            <Bell size={12} aria-hidden="true" />
+            {runningSweep ? 'Checking…' : 'Send Test Sweep Now'}
+          </button>
+        </div>
+
+        <div style={{ display: 'grid', gap: 'var(--s3)' }}>
+          {[
+            { key: 'enabled', label: 'Enable Smart Email Reminders', desc: 'Master switch for automated academic alerts' },
+            { key: 'deadline24h', label: '24-Hour Deadline Alerts', desc: 'Incomplete tasks and exams due within 24 hours' },
+            { key: 'attendanceDropping', label: 'Attendance Drop Alerts', desc: 'Subjects below 75% or entering the 75%–77% danger zone' },
+            { key: 'conflictAlerts', label: '48-Hour Conflict Radar', desc: 'Clustered or overlapping deadlines and exams' },
+          ].map(({ key, label, desc }) => {
+            const disabled = savingPrefs || (key !== 'enabled' && !reminderPrefs.enabled);
+            return (
+              <label
+                key={key}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 'var(--s4)',
+                  padding: 'var(--s3) var(--s4)',
+                  border: '1px solid var(--border)',
+                  background: 'var(--bg-card)',
+                  opacity: disabled && key !== 'enabled' ? 0.5 : 1,
+                  cursor: disabled ? 'not-allowed' : 'pointer',
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--fg-primary)' }}>{label}</div>
+                  <div style={{ fontSize: 12, color: 'var(--fg-muted)', marginTop: 2 }}>{desc}</div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={reminderPrefs[key]}
+                  disabled={disabled}
+                  onChange={() => handleToggleReminderPref(key)}
+                  id={`toggle-reminder-${key}`}
+                  style={{ width: 16, height: 16, accentColor: 'var(--accent)', cursor: disabled ? 'not-allowed' : 'pointer' }}
+                />
+              </label>
+            );
+          })}
+        </div>
       </div>
 
       {/* Workspace Setup & Tutorial Card */}
