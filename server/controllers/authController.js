@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
+const { OAuth2Client } = require('google-auth-library');
 const User = require('../models/User');
 const emailService = require('../services/emailService');
 const otpService = require('../services/otpService');
@@ -19,6 +20,25 @@ const generateChallengeToken = (payload) =>
     process.env.JWT_SECRET,
     { expiresIn: '10m' }
   );
+
+const formatAuthUser = (user, { isNewRegistration = false } = {}) => ({
+  _id: user._id,
+  id: user._id,
+  name: user.name,
+  email: user.email,
+  university: user.university || '',
+  course: user.course || '',
+  semester: user.semester || 1,
+  section: user.section || '',
+  rollNumber: user.rollNumber || '',
+  profilePicture: user.profilePicture || user.avatar || null,
+  avatar: user.avatar || user.profilePicture || null,
+  authProvider: user.authProvider || 'local',
+  onboardingCompleted: user.onboardingCompleted !== undefined && user.onboardingCompleted !== null
+    ? Boolean(user.onboardingCompleted)
+    : true,
+  isNewRegistration,
+});
 
 // ── REGISTER ────────────────────────────────────────────────
 // @route   POST /api/auth/register
@@ -284,18 +304,7 @@ const verifyOtp = async (req, res, next) => {
         message: 'Email verified successfully. Welcome back!',
         data: {
           token,
-          user: {
-            _id: user._id, id: user._id,
-            name: user.name, email: user.email,
-            university: user.university, course: user.course, semester: user.semester,
-            section: user.section || '', rollNumber: user.rollNumber || '',
-            profilePicture: user.profilePicture || null,
-            // Existing user signing in: default to true if flag is missing so onboarding never interrupts logins
-            onboardingCompleted: user.onboardingCompleted !== undefined && user.onboardingCompleted !== null
-              ? Boolean(user.onboardingCompleted)
-              : true,
-            isNewRegistration: false,
-          },
+          user: formatAuthUser(user, { isNewRegistration: false }),
         },
       });
     }
@@ -332,15 +341,7 @@ const verifyOtp = async (req, res, next) => {
         message: 'Account created and email verified successfully!',
         data: {
           token,
-          user: {
-            _id: newUser._id, id: newUser._id,
-            name: newUser.name, email: newUser.email,
-            university: newUser.university, course: newUser.course, semester: newUser.semester,
-            section: newUser.section || '', rollNumber: newUser.rollNumber || '',
-            profilePicture: newUser.profilePicture || null,
-            onboardingCompleted: false,
-            isNewRegistration: true,
-          },
+          user: formatAuthUser(newUser, { isNewRegistration: true }),
         },
       });
     }
@@ -494,15 +495,7 @@ const updateProfile = async (req, res, next) => {
       success: true,
       message: 'Profile updated successfully.',
       data: {
-        user: {
-          _id: updated._id, id: updated._id,
-          name: updated.name, email: updated.email,
-          university: updated.university, course: updated.course,
-          semester: updated.semester, section: updated.section, rollNumber: updated.rollNumber,
-          profilePicture: updated.profilePicture || null,
-          onboardingCompleted: Boolean(updated.onboardingCompleted),
-          isNewRegistration: false,
-        },
+        user: formatAuthUser(updated, { isNewRegistration: false }),
       },
     });
   } catch (error) {
@@ -792,9 +785,178 @@ const deleteProfilePhoto = async (req, res, next) => {
   }
 };
 
+// ── GOOGLE OAUTH SIGN-IN ───────────────────────────────────
+// @route   POST /api/auth/google
+// @access  Public
+const googleAuth = async (req, res, next) => {
+  try {
+    const googleClientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
+    if (!googleClientId) {
+      return res.status(503).json({
+        success: false,
+        code: 'GOOGLE_NOT_CONFIGURED',
+        message: 'Google Sign-In is not configured yet. Please add GOOGLE_CLIENT_ID in server/.env and restart the backend server.',
+      });
+    }
+
+    const { credential, accessToken } = req.body || {};
+    const idToken = typeof credential === 'string' ? credential.trim() : '';
+    const oauthAccessToken = typeof accessToken === 'string' ? accessToken.trim() : '';
+
+    if (!idToken && !oauthAccessToken) {
+      return res.status(400).json({
+        success: false,
+        message: 'Google credential token is required.',
+      });
+    }
+
+    const client = new OAuth2Client(googleClientId);
+    let googleId = '';
+    let email = '';
+    let emailVerified = false;
+    let name = '';
+    let picture = null;
+
+    try {
+      if (idToken) {
+        const ticket = await client.verifyIdToken({
+          idToken,
+          audience: googleClientId,
+        });
+        const payload = ticket.getPayload() || {};
+        googleId = payload.sub || '';
+        email = payload.email || '';
+        emailVerified = Boolean(payload.email_verified);
+        name = payload.name || '';
+        picture = payload.picture || null;
+      } else {
+        const tokenInfo = await client.getTokenInfo(oauthAccessToken);
+        if (tokenInfo.aud !== googleClientId) {
+          return res.status(401).json({
+            success: false,
+            message: 'Google token audience mismatch.',
+          });
+        }
+        const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+          headers: { Authorization: `Bearer ${oauthAccessToken}` },
+        });
+        if (!userInfoRes.ok) {
+          return res.status(401).json({
+            success: false,
+            message: 'Unable to verify Google account profile.',
+          });
+        }
+        const profile = await userInfoRes.json();
+        googleId = profile.sub || tokenInfo.sub || '';
+        email = profile.email || tokenInfo.email || '';
+        emailVerified = Boolean(profile.email_verified ?? tokenInfo.email_verified);
+        name = profile.name || '';
+        picture = profile.picture || null;
+      }
+    } catch (verifyErr) {
+      console.error('[Auth Diagnostic] Google token verification failed:', verifyErr.message);
+      return res.status(401).json({
+        success: false,
+        message: 'Google sign-in token is invalid or expired. Please try again.',
+      });
+    }
+
+    if (!email || !emailVerified) {
+      return res.status(403).json({
+        success: false,
+        message: 'Your Google account email must be verified before signing in.',
+      });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+    const emailCheck = validateEducationalEmail(normalizedEmail);
+    if (!emailCheck.valid) {
+      return res.status(403).json({
+        success: false,
+        message: emailCheck.message,
+      });
+    }
+
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(503).json({
+        success: false,
+        message: 'Database service is temporarily unavailable. Please try again shortly.',
+      });
+    }
+
+    let user = await User.findOne({
+      $or: [
+        { email: normalizedEmail },
+        ...(googleId ? [{ googleId }] : []),
+      ],
+    });
+
+    let isNewRegistration = false;
+    if (user) {
+      let dirty = false;
+      if (googleId && !user.googleId) {
+        user.googleId = googleId;
+        dirty = true;
+      }
+      if (picture && !user.avatar) {
+        user.avatar = picture;
+        dirty = true;
+      }
+      if (picture && !user.profilePicture) {
+        user.profilePicture = picture;
+        dirty = true;
+      }
+      if (!user.emailVerified) {
+        user.emailVerified = true;
+        user.emailVerifiedAt = user.emailVerifiedAt || new Date();
+        dirty = true;
+      }
+      if (dirty) {
+        await user.save();
+      }
+    } else {
+      isNewRegistration = true;
+      const rawName = sanitizeString(name) || normalizedEmail.split('@')[0];
+      const safeName = (rawName.length >= 2 ? rawName : `${rawName} Student`).slice(0, 50);
+
+      user = await User.create({
+        name: safeName,
+        email: normalizedEmail,
+        authProvider: 'google',
+        googleId: googleId || undefined,
+        avatar: picture || null,
+        profilePicture: picture || null,
+        university: 'Chitkara University',
+        course: 'B.Tech Computer Science',
+        semester: 1,
+        emailVerified: true,
+        emailVerifiedAt: new Date(),
+        onboardingCompleted: false,
+      });
+
+      emailService.sendWelcomeEmail(user.email, user.name).catch(() => {});
+    }
+
+    const token = generateToken(user._id);
+    return res.status(200).json({
+      success: true,
+      message: isNewRegistration
+        ? 'Account created with Google! Welcome to CampusFlow AI.'
+        : 'Signed in with Google successfully. Welcome back!',
+      data: {
+        token,
+        user: formatAuthUser(user, { isNewRegistration }),
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   register,
   login,
+  googleAuth,
   verifyOtp,
   resendOtp,
   forgotPassword,

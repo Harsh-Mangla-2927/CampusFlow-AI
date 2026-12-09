@@ -3,6 +3,7 @@ const router  = express.Router();
 const {
   register,
   login,
+  googleAuth,
   verifyOtp,
   resendOtp,
   forgotPassword,
@@ -19,6 +20,7 @@ const { authLimiter, otpLimiter, passwordResetLimiter } = require('../middleware
 
 router.post('/register',        authLimiter, register);
 router.post('/login',           authLimiter, login);
+router.post('/google',          authLimiter, googleAuth);
 router.post('/verify-otp',      otpLimiter, verifyOtp);
 router.post('/resend-otp',      otpLimiter, resendOtp);
 router.post('/forgot-password', passwordResetLimiter, forgotPassword);
