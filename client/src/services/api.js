@@ -118,6 +118,7 @@ const request = async (endpoint, options = {}) => {
 export const authAPI = {
   register:       (data) => request('/auth/register',        { method: 'POST', body: JSON.stringify(data) }),
   login:          (data) => request('/auth/login',           { method: 'POST', body: JSON.stringify(data) }),
+  googleLogin:    (data) => request('/auth/google',          { method: 'POST', body: JSON.stringify(data) }),
   verifyOtp:      (data) => request('/auth/verify-otp',      { method: 'POST', body: JSON.stringify(data) }),
   resendOtp:      (data) => request('/auth/resend-otp',      { method: 'POST', body: JSON.stringify(data) }),
   forgotPassword: (data) => request('/auth/forgot-password', { method: 'POST', body: JSON.stringify(data) }),
