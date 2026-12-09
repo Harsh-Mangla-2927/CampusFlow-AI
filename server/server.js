@@ -18,14 +18,26 @@ const studyPlanRoutes = require('./routes/studyPlanRoutes');
 const intelligenceRoutes = require('./routes/intelligenceRoutes');
 const contactRoutes = require('./routes/contactRoutes');
 const chatRoutes = require('./routes/chatRoutes');
+const reminderRoutes = require('./routes/reminderRoutes');
+const { initReminderScheduler, stopReminderScheduler } = require('./services/reminderService');
 
 dotenv.config({ path: path.resolve(__dirname, '.env') });
 
 // Validate critical environment variables
 validateEnv();
 
-// Connect to MongoDB
-connectDB();
+// Connect to MongoDB and initialize background schedulers once DB is ready
+connectDB()
+  .then(() => {
+    try {
+      initReminderScheduler();
+    } catch (schedulerErr) {
+      console.error('[Server] Failed to initialize Smart Reminders scheduler:', schedulerErr.message);
+    }
+  })
+  .catch((dbErr) => {
+    console.error('[Server] Startup DB initialization error:', dbErr.message);
+  });
 
 const app = express();
 
@@ -98,6 +110,7 @@ app.use('/api/exams', examRoutes);
 app.use('/api/study-plans', studyPlanRoutes);
 app.use('/api/contact', contactRoutes);
 app.use('/api/chat', chatRoutes);
+app.use('/api/reminders', reminderRoutes);
 app.use('/api', intelligenceRoutes); // /api/dashboard, /api/analytics, etc.
 
 // --- Error Handling (must be last) ---
@@ -115,6 +128,11 @@ const server = app.listen(PORT, () => {
 // Graceful shutdown handler
 const handleGracefulShutdown = (signal) => {
   console.log(`\n🛑 Received ${signal}. Starting graceful shutdown...`);
+  try {
+    stopReminderScheduler();
+  } catch (err) {
+    console.error('Error stopping reminder scheduler:', err.message);
+  }
   server.close(async () => {
     console.log('HTTP server closed.');
     try {
