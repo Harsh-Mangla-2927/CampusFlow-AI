@@ -65,9 +65,16 @@ const passwordResetLimiter = createRateLimiter({
   message: 'Too many password reset requests from this address. Please try again later.',
 });
 
+const chatLimiter = createRateLimiter({
+  windowMs: 60 * 1000, // 1 minute
+  max: 20,
+  message: 'Too many assistant requests. Please wait a minute before sending another message.',
+});
+
 module.exports = {
   createRateLimiter,
   authLimiter,
   otpLimiter,
   passwordResetLimiter,
+  chatLimiter,
 };

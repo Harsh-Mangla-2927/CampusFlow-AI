@@ -1,48 +1,89 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
-const protect = async (req, res, next) => {
-  let token;
-
-  if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
-    token = req.headers.authorization.split(' ')[1];
+/**
+ * Extracts and verifies a Bearer JWT token from the Authorization header.
+ * Returns the authenticated user document (without password), or throws with statusCode 401.
+ */
+const resolveAuthenticatedUser = async (req) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer')) {
+    const err = new Error('Access denied. No authentication token provided.');
+    err.statusCode = 401;
+    throw err;
   }
 
+  const token = authHeader.split(' ')[1];
   if (!token) {
-    return res.status(401).json({
-      success: false,
-      message: 'Access denied. No authentication token provided.',
-    });
+    const err = new Error('Access denied. No authentication token provided.');
+    err.statusCode = 401;
+    throw err;
   }
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     if (decoded.purpose === 'OTP_CHALLENGE' || !decoded.id) {
-      return res.status(401).json({
-        success: false,
-        message: 'Access denied. Complete OTP verification to access this resource.',
-      });
+      const err = new Error('Access denied. Complete OTP verification to access this resource.');
+      err.statusCode = 401;
+      throw err;
     }
 
-    req.user = await User.findById(decoded.id).select('-password');
-
-    if (!req.user) {
-      return res.status(401).json({
-        success: false,
-        message: 'The user associated with this token no longer exists.',
-      });
+    const user = await User.findById(decoded.id).select('-password');
+    if (!user) {
+      const err = new Error('The user associated with this token no longer exists.');
+      err.statusCode = 401;
+      throw err;
     }
 
-    next();
+    return user;
   } catch (error) {
+    if (error.statusCode) throw error;
     if (error.name === 'JsonWebTokenError') {
-      return res.status(401).json({ success: false, message: 'Invalid authentication token.' });
+      const err = new Error('Invalid authentication token.');
+      err.statusCode = 401;
+      throw err;
     }
     if (error.name === 'TokenExpiredError') {
-      return res.status(401).json({ success: false, message: 'Authentication token has expired. Please log in again.' });
+      const err = new Error('Authentication token has expired. Please log in again.');
+      err.statusCode = 401;
+      throw err;
     }
-    return res.status(401).json({ success: false, message: 'Authentication failed.' });
+    const err = new Error('Authentication failed.');
+    err.statusCode = 401;
+    throw err;
   }
 };
 
-module.exports = { protect };
+const protect = async (req, res, next) => {
+  try {
+    req.user = await resolveAuthenticatedUser(req);
+    next();
+  } catch (error) {
+    return res.status(error.statusCode || 401).json({
+      success: false,
+      message: error.message || 'Authentication failed.',
+    });
+  }
+};
+
+/**
+ * Attaches req.user when a valid Bearer token is present; sets req.user = null for anonymous requests.
+ */
+const optionalProtect = async (req, res, next) => {
+  if (!req.headers.authorization || !req.headers.authorization.startsWith('Bearer')) {
+    req.user = null;
+    return next();
+  }
+
+  try {
+    req.user = await resolveAuthenticatedUser(req);
+    next();
+  } catch (error) {
+    return res.status(error.statusCode || 401).json({
+      success: false,
+      message: error.message || 'Authentication failed.',
+    });
+  }
+};
+
+module.exports = { protect, optionalProtect };
