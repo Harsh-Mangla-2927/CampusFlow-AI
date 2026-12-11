@@ -10,6 +10,11 @@
     { id: 'profile', label: 'Profile & API', href: 'profile.html', section: 'Account' },
   ];
 
+  /**
+   * Escapes HTML special characters to prevent XSS when interpolating dynamic strings into templates.
+   * @param {*} value - Raw value to escape (`null`/`undefined` coerce to empty string).
+   * @returns {string}
+   */
   function escapeHtml(value) {
     return String(value ?? '')
       .replace(/&/g, '&amp;')
@@ -19,6 +24,11 @@
       .replace(/'/g, '&#39;');
   }
 
+  /**
+   * Formats a date value in `en-IN` short calendar format (e.g. `12 Dec 2026`).
+   * @param {string|number|Date} raw
+   * @returns {string} Formatted date or `'—'` when empty/invalid.
+   */
   function formatDate(raw) {
     if (!raw) return '—';
     const d = new Date(raw);
@@ -26,6 +36,11 @@
     return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
   }
 
+  /**
+   * Formats a date-time value in `en-IN` format including 2-digit hours and minutes.
+   * @param {string|number|Date} raw
+   * @returns {string} Formatted date-time or `'—'` when empty/invalid.
+   */
   function formatDateTime(raw) {
     if (!raw) return '—';
     const d = new Date(raw);
@@ -49,6 +64,11 @@
     return el;
   }
 
+  /**
+   * Displays a transient toast notification in the bottom-right container (auto-dismisses after 3.6s).
+   * @param {string} message - Plain-text message rendered via `textContent`.
+   * @param {'success'|'error'} [type='success'] - Visual toast severity variant.
+   */
   function showToast(message, type = 'success') {
     const container = getToastContainer();
     const toast = document.createElement('div');
@@ -60,6 +80,10 @@
     }, 3600);
   }
 
+  /**
+   * Client-side route guard that redirects unauthenticated visitors to `login.html`.
+   * @returns {boolean} `true` when an auth token is present.
+   */
   function requireAuth() {
     const token = global.CE1Config.getToken();
     if (!token) {
@@ -69,11 +93,17 @@
     return true;
   }
 
+  /** Clears local session storage and redirects to `login.html`. */
   function logout() {
     global.CE1Config.clearAuth();
     global.location.href = 'login.html';
   }
 
+  /**
+   * Populates the shared CE1 sidebar navigation and topbar header for an authenticated page.
+   * @param {string} activeId - Navigation item ID to highlight as active (e.g. `'dashboard'`).
+   * @param {string} pageTitle - Human-readable page label displayed in the topbar.
+   */
   function renderShell(activeId, pageTitle) {
     const user = global.CE1Config.getUser() || {};
     const sidebar = document.getElementById('ce1-sidebar');
