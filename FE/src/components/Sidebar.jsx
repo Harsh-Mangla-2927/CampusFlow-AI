@@ -34,6 +34,23 @@ const NAV_SECTIONS = [
   },
 ];
 
+/**
+ * Primary application sidebar providing section navigation, AI Assistant toggle,
+ * user profile shortcut, setup tutorial trigger, and logout confirmation dialog.
+ *
+ * @param {Object} props
+ * @param {string} props.activePage - Currently active workspace route key.
+ * @param {(pageId: string) => void} props.onNavigate - Route navigation callback.
+ * @param {Object|null} props.user - Authenticated user profile object.
+ * @param {() => void} props.onLogout - Callback invoked once logout is confirmed.
+ * @param {boolean} props.mobileOpen - Whether the mobile drawer is currently visible.
+ * @param {() => void} [props.onMobileClose] - Closes the mobile navigation drawer.
+ * @param {() => void} [props.onOpenTutorial] - Opens the workspace onboarding tutorial.
+ * @param {boolean} [props.chatOpen=false] - Whether the AI Assistant panel is expanded.
+ * @param {() => void} [props.onToggleChat] - Toggles the AI Assistant drawer.
+ * @param {boolean} [props.aiConfigured=false] - Indicates whether Gemini AI chat is configured.
+ * @returns {JSX.Element}
+ */
 function Sidebar({
   activePage,
   onNavigate,
@@ -60,6 +77,7 @@ function Sidebar({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [mobileOpen, onMobileClose]);
 
+  /** Closes the confirmation dialog and delegates session sign-out. */
   const confirmLogout = () => {
     setShowLogoutModal(false);
     onLogout();
