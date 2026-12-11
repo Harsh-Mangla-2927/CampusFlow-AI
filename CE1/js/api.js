@@ -1,8 +1,22 @@
 'use strict';
 
+/**
+ * CE1 Vanilla Fetch API Client.
+ * Wraps native `fetch()` with CE2 base URL resolution, Bearer auth headers,
+ * and automatic redirect on expired authenticated sessions.
+ */
 (function (global) {
   const cfg = global.CE1Config;
 
+  /**
+   * Sends an HTTP request to a CE2 REST endpoint and parses the JSON response.
+   * Automatically clears auth and redirects to `login.html?expired=1` on 401
+   * for authenticated non-`/auth/*` requests.
+   *
+   * @param {string} endpoint - API path relative to `CE1Config.getApiBaseUrl()` (e.g. `'/tasks'`).
+   * @param {RequestInit} [options={}] - Optional Fetch API configuration (`method`, `body`, `headers`).
+   * @returns {Promise<Object|null>} Parsed JSON body returned by CE2.
+   */
   async function request(endpoint, options = {}) {
     const baseUrl = cfg.getApiBaseUrl();
     const token = cfg.getToken();
@@ -63,12 +77,14 @@
       remove: (id) => request(`/subjects/${encodeURIComponent(id)}`, { method: 'DELETE' }),
     },
     tasks: {
+      /** @param {string} [status=''] Optional task status filter (`Pending`, `In Progress`, `Completed`). */
       list: (status = '') => request(`/tasks${status ? `?status=${encodeURIComponent(status)}` : ''}`),
       create: (payload) => request('/tasks', { method: 'POST', body: JSON.stringify(payload) }),
       update: (id, payload) => request(`/tasks/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(payload) }),
       remove: (id) => request(`/tasks/${encodeURIComponent(id)}`, { method: 'DELETE' }),
     },
     attendance: {
+      /** @param {number} [threshold=75] Minimum required attendance percentage (default 75). */
       summary: (threshold = 75) => request(`/attendance/summary?threshold=${threshold}`),
       mark: (payload) => request('/attendance/mark', { method: 'POST', body: JSON.stringify(payload) }),
       calculator: (payload) => request('/attendance/calculator', { method: 'POST', body: JSON.stringify(payload) }),
