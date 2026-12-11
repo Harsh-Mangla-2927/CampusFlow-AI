@@ -60,7 +60,15 @@ function AnalyticsPage() {
           <h1>Analytics</h1>
           <p>Multi-dimensional analysis synthesized from active courses, attendance logs, and marks.</p>
         </div>
-        <button className="btn btn-secondary btn-sm" onClick={load} id="btn-refresh-analytics" style={{ gap: 6 }}>
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          onClick={load}
+          id="btn-refresh-analytics"
+          aria-label="Refresh academic analytics"
+          title="Recompute academic analytics from latest records"
+          style={{ gap: 6 }}
+        >
           <RefreshCw size={12} strokeWidth={2} aria-hidden="true" />
           <span>Refresh Analytics</span>
         </button>
