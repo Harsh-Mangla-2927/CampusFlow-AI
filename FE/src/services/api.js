@@ -1,21 +1,54 @@
 const BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '') + '/api';
 
+/**
+ * Retrieves the stored JWT bearer token from `localStorage`.
+ * @returns {string|null}
+ */
 export const getToken       = () => localStorage.getItem('campusflow_token');
+
+/**
+ * Parses and returns the cached authenticated user object from `localStorage`.
+ * @returns {Object|null}
+ */
 export const getStoredUser  = () => {
   try { return JSON.parse(localStorage.getItem('campusflow_user') || 'null'); }
   catch { return null; }
 };
+
+/**
+ * Persists both the authentication JWT and user profile into `localStorage`.
+ * @param {string} token
+ * @param {Object} user
+ */
 export const saveAuth = (token, user) => {
   localStorage.setItem('campusflow_token', token);
   localStorage.setItem('campusflow_user', JSON.stringify(user));
 };
+
+/**
+ * Updates only the cached user profile record in `localStorage`.
+ * @param {Object} user
+ */
 export const updateStoredUser = (user) => {
   localStorage.setItem('campusflow_user', JSON.stringify(user));
 };
+
+/**
+ * Removes persisted authentication credentials from `localStorage`.
+ */
 export const clearAuth = () => {
   localStorage.removeItem('campusflow_token');
   localStorage.removeItem('campusflow_user');
 };
+
+/**
+ * Centralized JSON fetch wrapper that attaches Bearer auth headers, normalizes HTTP/network
+ * errors, sanitizes internal TLS/database stack messages, and dispatches `auth:expired` on 401.
+ *
+ * @param {string} endpoint - API path relative to `/api`.
+ * @param {RequestInit} [options={}] - Optional Fetch API configuration overrides.
+ * @returns {Promise<Object>} Parsed JSON response payload.
+ */
 const request = async (endpoint, options = {}) => {
   const token = getToken();
   const config = {
