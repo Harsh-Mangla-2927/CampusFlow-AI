@@ -5,6 +5,17 @@
 
 'use strict';
 
+/**
+ * Builds an Express middleware enforcing a per-IP fixed-window request limit.
+ * Automatically purges expired entries on a 5-minute unref'd interval timer and
+ * sets the `Retry-After` response header (in seconds) when throttled.
+ *
+ * @param {Object} [options={}]
+ * @param {number} [options.windowMs=900000] - Window duration in milliseconds (default 15 minutes).
+ * @param {number} [options.max=50] - Maximum requests allowed per IP within `windowMs`.
+ * @param {string} [options.message] - Error message returned on HTTP 429 responses.
+ * @returns {import('express').RequestHandler}
+ */
 function createRateLimiter({ windowMs = 15 * 60 * 1000, max = 50, message = 'Too many requests, please try again later.' } = {}) {
   const store = new Map();
 
@@ -46,6 +57,7 @@ function createRateLimiter({ windowMs = 15 * 60 * 1000, max = 50, message = 'Too
   };
 }
 
+/** Preset rate limiters tailored by endpoint sensitivity and request frequency. */
 // Preset limiters for key operations
 const authLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000, // 15 mins
