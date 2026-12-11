@@ -215,6 +215,8 @@ function StudyPlannerPage() {
           className="btn btn-primary"
           onClick={() => setShowModal(true)}
           id="btn-create-plan"
+          aria-label="Generate new study plan"
+          title="Create a new exam study plan"
           style={{ gap: 6 }}
         >
           <Plus size={14} strokeWidth={2.5} aria-hidden="true" />
@@ -224,7 +226,17 @@ function StudyPlannerPage() {
 
       {plans.length === 0 ? (
         <EmptyState icon={<Calendar size={22} strokeWidth={1.5} />} title="No Study Plans" description="Generate a personalized day-by-day study plan for your upcoming exams."
-          action={<button className="btn btn-primary" onClick={() => setShowModal(true)}>Generate First Plan</button>} />
+          action={
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setShowModal(true)}
+              aria-label="Generate your first study plan"
+              title="Create your first exam study plan"
+            >
+              Generate First Plan
+            </button>
+          } />
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--s8)' }}>
           {plans.map((plan) => {
@@ -267,6 +279,7 @@ function StudyPlannerPage() {
                       onClick={() => setDeleteConfirm({ id: plan._id, title: plan.title })}
                       id={`btn-del-plan-${plan._id}`}
                       aria-label={`Delete plan: ${plan.title}`}
+                      title={`Delete plan: ${plan.title}`}
                       onMouseEnter={e => e.currentTarget.style.color = 'var(--danger)'}
                       onMouseLeave={e => e.currentTarget.style.color = 'var(--fg-muted)'}
                     >
