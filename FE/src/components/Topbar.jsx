@@ -15,6 +15,18 @@ const PAGE_META = {
   profile:         { section: 'Account',      title: 'Profile & Settings' },
 };
 
+/**
+ * Persistent top application bar displaying the mobile menu trigger, breadcrumb trail,
+ * live Academic Health indicator, and quick-access account pill.
+ *
+ * @param {Object} props
+ * @param {string} props.activePage - Current active page key mapped via PAGE_META.
+ * @param {() => void} props.onMobileToggle - Toggles mobile sidebar visibility.
+ * @param {boolean} props.mobileOpen - Current open state of the mobile navigation drawer.
+ * @param {Object|null} props.user - Authenticated student user object.
+ * @param {(pageId: string) => void} [props.onNavigate] - Callback to navigate to a page (e.g. 'profile').
+ * @returns {JSX.Element}
+ */
 function Topbar({ activePage, onMobileToggle, mobileOpen, user, onNavigate }) {
   const [health, setHealth] = useState(null);
 
