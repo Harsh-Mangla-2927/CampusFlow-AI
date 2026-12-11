@@ -3,6 +3,20 @@ import { authAPI, saveAuth } from '../services/api';
 import { ArrowLeft, Mail, Clock, RefreshCw } from 'lucide-react';
 import { useToast } from './Toast';
 
+/**
+ * Reusable 6-digit Email OTP verification form with auto-advancing inputs,
+ * clipboard paste auto-submission, expiry countdown, and cooldown-protected resend.
+ *
+ * @param {Object} props
+ * @param {string} props.challengeToken - Short-lived OTP challenge JWT issued by login/register.
+ * @param {string} props.maskedEmail - Partially masked recipient email shown to the user.
+ * @param {number} [props.resendCooldownSeconds=60] - Seconds to wait before allowing resend.
+ * @param {(data: Object) => void} props.onSuccess - Invoked with verified auth response data.
+ * @param {() => void} props.onBack - Navigates back to the primary auth form.
+ * @param {string} [props.title='VERIFY YOUR EMAIL'] - Heading displayed above the OTP grid.
+ * @param {string} [props.subtitle] - Descriptive prompt below the heading.
+ * @returns {JSX.Element}
+ */
 export default function OtpVerificationForm({
   challengeToken: initialChallengeToken,
   maskedEmail,
@@ -63,6 +77,11 @@ export default function OtpVerificationForm({
     return () => clearInterval(timer);
   }, [cooldownSeconds]);
 
+  /**
+   * Formats remaining seconds as `MM:SS`.
+   * @param {number} totalSeconds
+   * @returns {string}
+   */
   const formatTime = (totalSeconds) => {
     const mins = Math.floor(totalSeconds / 60);
     const secs = totalSeconds % 60;
@@ -132,6 +151,11 @@ export default function OtpVerificationForm({
     }
   };
 
+  /**
+   * Validates and submits a 6-digit OTP against the active challenge token.
+   * @param {string} [codeToVerify] - Optional pre-assembled code (used on clipboard paste).
+   * @returns {Promise<void>}
+   */
   const submitOtpCode = async (codeToVerify) => {
     const fullOtp = codeToVerify || digits.join('');
     if (fullOtp.length !== 6) {
