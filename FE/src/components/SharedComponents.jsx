@@ -2,6 +2,11 @@ import React from 'react';
 import { X, AlertTriangle, RefreshCw } from 'lucide-react';
 
 /* ── LOADING STATE ──────────────────────────────────────── */
+/**
+ * Centered loading indicator with animated status message.
+ * @param {{ message?: string }} props
+ * @returns {JSX.Element}
+ */
 export function LoadingState({ message = 'Loading…' }) {
   return (
     <div className="state-wrapper" role="status" aria-live="polite">
@@ -18,6 +23,11 @@ export function LoadingState({ message = 'Loading…' }) {
 }
 
 /* ── ERROR STATE ────────────────────────────────────────── */
+/**
+ * Accessible error state panel with optional retry action.
+ * @param {{ message: string, onRetry?: () => void }} props
+ * @returns {JSX.Element}
+ */
 export function ErrorState({ message, onRetry }) {
   return (
     <div className="state-wrapper" role="alert">
@@ -37,6 +47,11 @@ export function ErrorState({ message, onRetry }) {
 }
 
 /* ── EMPTY STATE ────────────────────────────────────────── */
+/**
+ * Placeholder region displayed when a collection has no entries.
+ * @param {{ icon?: JSX.Element, title: string, description?: string, action?: JSX.Element }} props
+ * @returns {JSX.Element}
+ */
 export function EmptyState({ icon, title, description, action }) {
   return (
     <div className="state-wrapper" role="region" aria-label={title || 'Empty state'}>
@@ -51,6 +66,11 @@ export function EmptyState({ icon, title, description, action }) {
 }
 
 /* ── MODAL ──────────────────────────────────────────────── */
+/**
+ * Accessible modal dialog with Escape-key handling and body scroll locking.
+ * @param {{ isOpen: boolean, onClose: () => void, title: string, children: React.ReactNode, maxWidth?: number }} props
+ * @returns {JSX.Element|null}
+ */
 export function Modal({ isOpen, onClose, title, children, maxWidth = 560 }) {
   React.useEffect(() => {
     if (!isOpen) return;
@@ -95,6 +115,11 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = 560 }) {
 }
 
 /* ── STAT CARD ──────────────────────────────────────────── */
+/**
+ * Metric summary card displaying a label, primary value, and optional icon/detail.
+ * @param {{ label: string, value: string|number, accentColor?: string, icon?: JSX.Element, detail?: string }} props
+ * @returns {JSX.Element}
+ */
 export function StatCard({ label, value, accentColor, icon, detail }) {
   return (
     <div className="stat-card">
@@ -115,6 +140,11 @@ export function StatCard({ label, value, accentColor, icon, detail }) {
 }
 
 /* ── PROGRESS BAR ───────────────────────────────────────── */
+/**
+ * Clamped horizontal progress bar with ARIA progressbar semantics.
+ * @param {{ value?: number|string, color?: string, label?: string }} props
+ * @returns {JSX.Element}
+ */
 export function ProgressBar({ value = 0, color = 'var(--accent)', label }) {
   const numericVal = typeof value === 'number' ? value : parseFloat(value);
   const safeVal = Number.isFinite(numericVal) ? numericVal : 0;
@@ -148,6 +178,11 @@ export function ProgressBar({ value = 0, color = 'var(--accent)', label }) {
 }
 
 /* ── SECTION HEADER ─────────────────────────────────────── */
+/**
+ * Section divider header with optional overline label and right-aligned actions.
+ * @param {{ overline?: string, title: string, children?: React.ReactNode }} props
+ * @returns {JSX.Element}
+ */
 export function SectionHeader({ overline, title, children }) {
   return (
     <div style={{
@@ -176,6 +211,11 @@ export function SectionHeader({ overline, title, children }) {
 }
 
 /* ── ACADEMIC HEALTH RING ───────────────────────────────── */
+/**
+ * Circular SVG progress gauge displaying the composite academic health percentage.
+ * @param {{ score: number, size?: number }} props
+ * @returns {JSX.Element}
+ */
 export function AcademicHealthRing({ score, size = 100 }) {
   const color = score >= 75 ? 'var(--success)' : score >= 50 ? 'var(--warning)' : 'var(--danger)';
   const r = (size - 8) / 2;
