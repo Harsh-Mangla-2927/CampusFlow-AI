@@ -98,18 +98,37 @@ export default function ContactPage({ onGoLanding, onGoDashboard, user }) {
       {/* Top Navigation Bar */}
       <header className="contact-nav">
         <div className="contact-nav-inner">
-          <div className="contact-logo" onClick={onGoLanding} role="button" tabIndex={0}>
+          <div
+            className="contact-logo"
+            onClick={onGoLanding}
+            role="button"
+            tabIndex={0}
+            aria-label="CampusFlow AI — Return to home page"
+            title="Return to landing page"
+          >
             <img src="/favicon.svg" alt="CampusFlow AI" style={{ width: 26, height: 26, borderRadius: 5 }} />
             <span className="contact-logo-text">CampusFlow AI</span>
           </div>
 
           <div className="contact-nav-links">
-            <button className="btn btn-ghost btn-sm" onClick={onGoLanding}>
-              <ArrowLeft size={14} style={{ marginRight: 6 }} />
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={onGoLanding}
+              aria-label="Back to home page"
+              title="Return to landing page"
+            >
+              <ArrowLeft size={14} style={{ marginRight: 6 }} aria-hidden="true" />
               Back to Home
             </button>
             {user ? (
-              <button className="btn btn-primary btn-sm" onClick={onGoDashboard}>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={onGoDashboard}
+                aria-label="Open academic dashboard"
+                title="Go to your academic dashboard"
+              >
                 Go to Dashboard →
               </button>
             ) : null}
@@ -283,6 +302,8 @@ export default function ContactPage({ onGoLanding, onGoDashboard, user }) {
                   className="btn btn-primary btn-full contact-submit-btn"
                   disabled={loading}
                   id="btn-submit-contact"
+                  aria-label="Send inquiry message"
+                  title="Send message to CampusFlow AI support"
                 >
                   {loading ? (
                     <>
@@ -292,7 +313,7 @@ export default function ContactPage({ onGoLanding, onGoDashboard, user }) {
                   ) : (
                     <>
                       <span>Send Message</span>
-                      <Send size={15} style={{ marginLeft: 6 }} />
+                      <Send size={15} style={{ marginLeft: 6 }} aria-hidden="true" />
                     </>
                   )}
                 </button>
