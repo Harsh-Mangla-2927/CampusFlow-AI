@@ -76,3 +76,11 @@ Individual suites:
 - `npm run test:google`
 - `npm run test:reminders`
 - `npm run test:autopilot`
+
+---
+
+## Troubleshooting & Verification Notes
+
+- **Database Connection Fallback**: When `MONGODB_URI` is unset or unreachable, `config/db.js` attempts `MONGODB_LOCAL_URI` (`mongodb://127.0.0.1:27017/campusflow` by default) before exiting.
+- **CORS Origins for FE & CE1**: Set `CLIENT_URL=http://localhost:5173,http://localhost:5500` in `.env` when testing both the React (`FE/`) and vanilla (`CE1/`) clients against `CE2/`.
+- **Graceful Optional Services**: Startup validation in `config/envValidator.js` warns rather than failing if optional `SMTP_*`, `GOOGLE_CLIENT_ID`, or `GEMINI_API_KEY` values are omitted during local development.
