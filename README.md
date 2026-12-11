@@ -368,6 +368,11 @@ npm start
 
 Open `http://localhost:5173` (FE) or `http://localhost:5500` (CE1) in your browser to explore the application.
 
+### 7. Multi-Frontend & Local Troubleshooting Notes
+- **Connecting Both Frontends (`FE/` and `CE1/`)**: Set `CLIENT_URL=http://localhost:5173,http://localhost:5500` in `CE2/.env` so CORS permits requests from both the Vite React app and the vanilla `CE1/` client.
+- **Database Fallback**: If `MONGODB_URI` (Atlas) is unreachable or IP-blocked, `CE2/config/db.js` automatically falls back to `MONGODB_LOCAL_URI` (defaulting to `mongodb://127.0.0.1:27017/campusflow`).
+- **Optional Integrations**: Omitting `SMTP_USER`/`SMTP_PASS`, `GOOGLE_CLIENT_ID`, or `GEMINI_API_KEY` keeps all core academic tracking modules operational while gracefully degrading optional email OTP, Google Sign-In, or Gemini chat features.
+
 ---
 
 ## 10. Automated Testing & Verification
