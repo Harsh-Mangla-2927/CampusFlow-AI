@@ -3,7 +3,11 @@ const User = require('../models/User');
 
 /**
  * Extracts and verifies a Bearer JWT token from the Authorization header.
- * Returns the authenticated user document (without password), or throws with statusCode 401.
+ * Rejects short-lived `OTP_CHALLENGE` tokens and returns the authenticated user document
+ * (without password), or throws an Error with `statusCode = 401`.
+ *
+ * @param {import('express').Request} req
+ * @returns {Promise<import('mongoose').Document>} Authenticated User document without password.
  */
 const resolveAuthenticatedUser = async (req) => {
   const authHeader = req.headers.authorization;
@@ -54,6 +58,15 @@ const resolveAuthenticatedUser = async (req) => {
   }
 };
 
+/**
+ * Express middleware enforcing a valid authenticated session on protected routes.
+ * Populates `req.user` or responds with HTTP 401 JSON when authentication fails.
+ *
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
+ * @returns {Promise<void>}
+ */
 const protect = async (req, res, next) => {
   try {
     req.user = await resolveAuthenticatedUser(req);
@@ -67,7 +80,13 @@ const protect = async (req, res, next) => {
 };
 
 /**
- * Attaches req.user when a valid Bearer token is present; sets req.user = null for anonymous requests.
+ * Attaches `req.user` when a valid Bearer token is present; sets `req.user = null`
+ * for anonymous requests while rejecting malformed or expired tokens with HTTP 401.
+ *
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
+ * @returns {Promise<void>}
  */
 const optionalProtect = async (req, res, next) => {
   if (!req.headers.authorization || !req.headers.authorization.startsWith('Bearer')) {
