@@ -21,25 +21,42 @@ export default function NotFoundPage({ onGoLanding, onGoDashboard, onNavigate, u
         </p>
 
         <div className="notfound-actions">
-          <button className="btn btn-primary btn-lg" onClick={onGoLanding} id="btn-404-home">
-            <Home size={16} style={{ marginRight: 8 }} />
+          <button
+            type="button"
+            className="btn btn-primary btn-lg"
+            onClick={onGoLanding}
+            id="btn-404-home"
+            aria-label="Return to CampusFlow AI home page"
+            title="Back to home page"
+          >
+            <Home size={16} style={{ marginRight: 8 }} aria-hidden="true" />
             Back to Home
           </button>
 
           {user && onGoDashboard ? (
-            <button className="btn btn-secondary btn-lg" onClick={onGoDashboard} id="btn-404-dashboard">
-              <Compass size={16} style={{ marginRight: 8 }} />
+            <button
+              type="button"
+              className="btn btn-secondary btn-lg"
+              onClick={onGoDashboard}
+              id="btn-404-dashboard"
+              aria-label="Open academic dashboard"
+              title="Open your dashboard"
+            >
+              <Compass size={16} style={{ marginRight: 8 }} aria-hidden="true" />
               Open Dashboard
             </button>
           ) : (
             <button
+              type="button"
               className="btn btn-secondary btn-lg"
               onClick={() => {
                 window.location.href = '/contact';
               }}
               id="btn-404-contact"
+              aria-label="Contact CampusFlow AI support"
+              title="Open support contact form"
             >
-              <MessageSquare size={16} style={{ marginRight: 8 }} />
+              <MessageSquare size={16} style={{ marginRight: 8 }} aria-hidden="true" />
               Contact Support
             </button>
           )}
@@ -49,14 +66,32 @@ export default function NotFoundPage({ onGoLanding, onGoDashboard, onNavigate, u
           <div className="notfound-quicklinks">
             <span className="quicklinks-label">Quick Navigation:</span>
             <div className="quicklinks-row">
-              <button onClick={() => onNavigate('tasks')} className="quicklink-btn">
-                <Layers size={13} style={{ marginRight: 4 }} /> Tasks
+              <button
+                type="button"
+                onClick={() => onNavigate('tasks')}
+                className="quicklink-btn"
+                aria-label="Go to Tasks page"
+                title="Open Tasks page"
+              >
+                <Layers size={13} style={{ marginRight: 4 }} aria-hidden="true" /> Tasks
               </button>
-              <button onClick={() => onNavigate('records')} className="quicklink-btn">
-                <BookOpen size={13} style={{ marginRight: 4 }} /> Academic Records
+              <button
+                type="button"
+                onClick={() => onNavigate('records')}
+                className="quicklink-btn"
+                aria-label="Go to Academic Records page"
+                title="Open Academic Records page"
+              >
+                <BookOpen size={13} style={{ marginRight: 4 }} aria-hidden="true" /> Academic Records
               </button>
-              <button onClick={() => onNavigate('exams')} className="quicklink-btn">
-                <Compass size={13} style={{ marginRight: 4 }} /> Exams
+              <button
+                type="button"
+                onClick={() => onNavigate('exams')}
+                className="quicklink-btn"
+                aria-label="Go to Exams page"
+                title="Open Exams page"
+              >
+                <Compass size={13} style={{ marginRight: 4 }} aria-hidden="true" /> Exams
               </button>
             </div>
           </div>
