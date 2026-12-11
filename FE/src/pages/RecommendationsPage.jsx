@@ -96,7 +96,15 @@ function RecommendationsPage() {
           <h1>Recommendations</h1>
           <p>Prioritized interventions generated from attendance margins, task delays, and exam proximity.</p>
         </div>
-        <button className="btn btn-secondary btn-sm" onClick={load} id="btn-refresh-recs" style={{ gap: 6 }}>
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          onClick={load}
+          id="btn-refresh-recs"
+          aria-label="Refresh personalized academic recommendations"
+          title="Re-evaluate personalized study recommendations"
+          style={{ gap: 6 }}
+        >
           <RefreshCw size={12} strokeWidth={2} aria-hidden="true" />
           <span>Refresh Advisory</span>
         </button>
